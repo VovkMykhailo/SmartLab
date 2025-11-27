@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="uk" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Lab - Web3 Interface (Pro)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Ethers.js V6 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.11.1/ethers.umd.min.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Toastify for notifications -->
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { DEFAULT: '#6366f1', dark: '#4f46e5', glow: 'rgba(99, 102, 241, 0.5)' },
+                        dark: { 900: '#0f172a', 800: '#1e293b', 700: '#334155' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #6366f1; border-radius: 3px; }
+        .glass-panel { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .light .glass-panel { background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(0, 0, 0, 0.05); }
+        .glass-input { background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); color: white; }
+        .light .glass-input { background: #f1f5f9; border: 1px solid #cbd5e1; color: #1e293b; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+
+        /* Timeline styles */
+        .timeline-item::before {
+            content: ''; position: absolute; left: -21px; top: 6px;
+            width: 10px; height: 10px; border-radius: 50%; background: #6366f1;
+            border: 2px solid rgba(30, 41, 59, 1);
+        }
+    </style>
+</head>
+<body class="bg-dark-900 text-slate-200 font-sans transition-colors duration-300 h-screen overflow-hidden flex flex-col">
+
+<!-- HEADER -->
+<header class="h-16 border-b border-white/10 flex items-center justify-between px-6 bg-dark-800/80 backdrop-blur-md z-50 sticky top-0">
+    <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+            <i class="fa-solid fa-cube text-white text-xl"></i>
+        </div>
+        <div>
+            <h1 class="text-xl font-bold tracking-wide text-white dark:text-white light:text-slate-800">Smart Lab</h1>
+            <span class="text-xs text-indigo-400 font-mono tracking-wider">FACTORY V1.3 PRO</span>
+        </div>
+    </div>
+
+    <div class="flex items-center gap-4">
+        <button id="themeToggle" class="w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center transition">
+            <i class="fa-solid fa-sun text-yellow-400 hidden light-icon"></i>
+            <i class="fa-solid fa-moon text-indigo-300 dark-icon"></i>
+        </button>
+
+        <div id="walletInfo" class="hidden flex items-center gap-3 bg-white/5 rounded-full pl-4 pr-1 py-1 border border-white/5">
+            <div class="flex flex-col text-right mr-2 leading-tight">
+                <span id="polBalance" class="text-xs font-bold text-white">0 POL</span>
+                <span id="cdtBalance" class="text-[10px] text-indigo-400">0 CDT</span>
+            </div>
+            <div class="bg-brand px-3 py-1.5 rounded-full text-xs font-mono text-white shadow-lg cursor-pointer hover:bg-brand-dark transition" onclick="copyAddress()" title="Copy Address">
+                <span id="shortAddress">0x...</span> <i class="fa-regular fa-copy ml-1"></i>
+            </div>
+        </div>
+
+        <button id="connectBtn" onclick="connectWallet()" class="bg-brand hover:bg-brand-dark text-white px-5 py-2 rounded-lg font-medium shadow-lg transition-all active:scale-95 flex items-center gap-2">
+            <i class="fa-solid fa-wallet"></i> Підключити
+        </button>
+    </div>
+</header>
+
+<div class="flex flex-1 overflow-hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="w-80 bg-dark-800/50 border-r border-white/10 flex flex-col backdrop-blur-sm z-40 relative">
+
+        <!-- Create Section -->
+        <div class="p-5 border-b border-white/10">
+            <div class="flex items-center gap-2 text-indigo-400 mb-4">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span class="text-sm font-bold uppercase tracking-wider">Створити Угоду</span>
+            </div>
+
+            <div class="grid grid-cols-4 gap-1 p-1 bg-black/20 rounded-lg mb-5">
+                <button onclick="selectTab('Swap')" class="tab-btn active text-xs py-1.5 rounded font-medium transition-all bg-brand text-white" data-tab="Swap">Swap</button>
+                <button onclick="selectTab('Escrow')" class="tab-btn text-xs py-1.5 rounded font-medium transition-all text-slate-400 hover:text-white" data-tab="Escrow">Escrow</button>
+                <button onclick="selectTab('Vesting')" class="tab-btn text-xs py-1.5 rounded font-medium transition-all text-slate-400 hover:text-white" data-tab="Vesting">Vest</button>
+                <button onclick="selectTab('MultiSig')" class="tab-btn text-xs py-1.5 rounded font-medium transition-all text-slate-400 hover:text-white" data-tab="MultiSig">Multi</button>
+            </div>
+
+            <div id="createFormContainer" class="space-y-3">
+                <!-- Dynamic Inputs -->
+            </div>
+
+            <div class="mt-4 flex justify-between items-center text-xs text-slate-400 bg-white/5 p-2 rounded">
+                <span>Комісія:</span>
+                <div class="text-right">
+                    <span id="feeDisplay" class="block font-bold text-white">...</span>
+                    <span id="discountBadge" class="hidden text-[10px] text-green-400 bg-green-400/10 px-1.5 py-0.5 rounded ml-1">
+                            <i class="fa-solid fa-tag"></i> -<span id="discountVal">0</span>%
+                        </span>
+                </div>
+            </div>
+
+            <button onclick="createContract()" id="btnCreate" class="w-full mt-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold py-2.5 rounded-lg shadow-lg shadow-indigo-900/50 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
+                Створити Контракт
+            </button>
+        </div>
+
+        <!-- My Contracts List -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <div class="p-4 pb-2">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="text-sm font-bold text-slate-300">Мої Контракти</h3>
+                    <button onclick="loadUserContracts()" class="text-slate-500 hover:text-white transition" title="Refresh"><i class="fa-solid fa-rotate"></i></button>
+                </div>
+                <!-- Additional Filter -->
+                <label class="flex items-center gap-2 text-xs text-slate-400 cursor-pointer">
+                    <input type="checkbox" id="onlyActiveCheck" onchange="renderFilteredList()" class="rounded bg-white/10 border-white/20 text-indigo-500 focus:ring-0">
+                    <span>Тільки активні (Active)</span>
+                </label>
+            </div>
+
+            <div class="px-4 pb-3 flex gap-2">
+                <button onclick="setFilter('all')" class="filter-chip text-[10px] px-2 py-1 rounded border border-white/10 bg-white/5 hover:bg-white/10 active text-white">Всі</button>
+                <button onclick="setFilter('created')" class="filter-chip text-[10px] px-2 py-1 rounded border border-white/10 hover:bg-white/10 text-slate-400">Я створив</button>
+                <button onclick="setFilter('member')" class="filter-chip text-[10px] px-2 py-1 rounded border border-white/10 hover:bg-white/10 text-slate-400">Учасник</button>
+            </div>
+
+            <div id="contractsList" class="flex-1 overflow-y-auto px-4 space-y-2 pb-4 scrollbar-thin">
+                <div class="text-center text-slate-500 text-xs mt-10">Підключіть гаманець для завантаження</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="flex-1 bg-dark-900/50 relative overflow-hidden flex flex-col">
+        <!-- Search -->
+        <div class="absolute top-4 right-6 left-6 z-50 max-w-2xl mx-auto">
+            <div class="glass-panel rounded-full flex items-center px-4 py-2 shadow-xl">
+                <i class="fa-solid fa-magnifying-glass text-slate-400 mr-3"></i>
+                <input type="text" id="searchInput" placeholder="Знайти контракт за адресою (0x...)" class="bg-transparent border-none outline-none text-sm w-full text-white placeholder-slate-500">
+                <button onclick="searchContract()" class="text-xs bg-white/10 hover:bg-white/20 px-3 py-1 rounded text-white transition">Знайти</button>
+            </div>
+        </div>
+
+        <!-- Background FX -->
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
+            <div class="absolute top-[-10%] right-[-5%] w-96 h-96 bg-purple-600/20 rounded-full blur-3xl opacity-50"></div>
+            <div class="absolute bottom-[-10%] left-[-5%] w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl opacity-50"></div>
+        </div>
+
+        <!-- Content Area -->
+        <div id="mainContent" class="flex-1 z-10 p-6 pt-20 overflow-y-auto">
+
+            <!-- Placeholder -->
+            <div id="placeholderState" class="h-full flex flex-col items-center justify-center text-slate-500 opacity-60">
+                <div class="w-20 h-20 rounded-full border-2 border-dashed border-slate-600 flex items-center justify-center mb-4">
+                    <i class="fa-solid fa-computer-mouse text-3xl"></i>
+                </div>
+                <p>Оберіть контракт зі списку ліворуч або знайдіть за адресою</p>
+            </div>
+
+            <!-- Interface -->
+            <div id="contractInterface" class="hidden max-w-4xl mx-auto space-y-6 animate-fade-in pb-20">
+                <!-- Header -->
+                <div class="glass-panel p-6 rounded-2xl flex justify-between items-start relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-3 opacity-10 text-9xl pointer-events-none">
+                        <i id="bgIcon" class="fa-solid fa-file-contract"></i>
+                    </div>
+                    <div class="flex gap-4 z-10">
+                        <div id="ciIcon" class="w-12 h-12 rounded-xl bg-brand/20 flex items-center justify-center text-brand text-2xl shadow-inner shadow-indigo-500/20">
+                            <i class="fa-solid fa-file-contract"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-3">
+                                <h2 id="ciType" class="text-2xl font-bold text-white tracking-tight">CONTRACT</h2>
+                                <span id="ciStatus" class="px-2 py-0.5 text-xs font-bold rounded bg-slate-700 text-slate-300 uppercase tracking-wider">UNKNOWN</span>
+                            </div>
+                            <div class="flex items-center gap-2 mt-1">
+                                <a id="ciAddress" href="#" target="_blank" class="text-xs text-indigo-400 hover:text-indigo-300 font-mono">0x...</a>
+                                <button onclick="copyToClipboard(currentContractAddress)" class="text-slate-500 hover:text-white text-xs"><i class="fa-regular fa-copy"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="refreshCurrentContract()" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center transition z-10">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                    </button>
+                </div>
+
+                <!-- Inner Tabs -->
+                <div class="flex gap-4 border-b border-white/10 px-2">
+                    <button onclick="switchViewTab('overview')" id="tab-overview" class="view-tab active pb-2 text-sm font-bold border-b-2 border-brand text-white">Огляд</button>
+                    <button onclick="switchViewTab('assets')" id="tab-assets" class="view-tab pb-2 text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-white">Активи</button>
+                    <button onclick="switchViewTab('history')" id="tab-history" class="view-tab pb-2 text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-white">Історія</button>
+                </div>
+
+                <!-- VIEW: OVERVIEW -->
+                <div id="view-overview" class="view-content space-y-6 animate-fade-in">
+                    <div id="ciBody" class="space-y-6"></div>
+
+                    <!-- Universal Deposit -->
+                    <div class="glass-panel p-6 rounded-2xl">
+                        <h3 class="text-sm font-bold text-slate-300 mb-4 border-b border-white/5 pb-2 flex items-center">
+                            <i class="fa-solid fa-money-bill-transfer mr-2 text-indigo-400"></i> Поповнення Балансу
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <!-- Native -->
+                            <div class="bg-black/20 p-3 rounded-lg border border-white/5">
+                                <label class="text-[10px] text-slate-400 uppercase font-bold">Native (POL)</label>
+                                <div class="flex mt-2 gap-2">
+                                    <input type="number" id="depNativeAmount" placeholder="0.0" class="glass-input w-full px-2 py-1 rounded text-sm">
+                                    <button onclick="depositNative()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3 rounded font-medium">POL</button>
+                                </div>
+                            </div>
+                            <!-- ERC20 -->
+                            <div class="bg-black/20 p-3 rounded-lg border border-white/5">
+                                <label class="text-[10px] text-slate-400 uppercase font-bold">ERC20 Token</label>
+                                <div class="mt-2 space-y-2">
+                                    <input type="text" id="depErc20Addr" placeholder="Token Address (0x...)" class="glass-input w-full px-2 py-1 rounded text-xs font-mono">
+                                    <div class="flex gap-2">
+                                        <input type="number" id="depErc20Amount" placeholder="Amount" class="glass-input w-full px-2 py-1 rounded text-sm">
+                                        <button onclick="depositERC20()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3 rounded font-medium">DEP</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- ERC721 -->
+                            <div class="bg-black/20 p-3 rounded-lg border border-white/5">
+                                <label class="text-[10px] text-slate-400 uppercase font-bold">ERC721 NFT</label>
+                                <div class="mt-2 space-y-2">
+                                    <input type="text" id="depNftAddr" placeholder="NFT Address (0x...)" class="glass-input w-full px-2 py-1 rounded text-xs font-mono">
+                                    <div class="flex gap-2">
+                                        <input type="number" id="depNftId" placeholder="ID" class="glass-input w-full px-2 py-1 rounded text-sm">
+                                        <button onclick="depositERC721()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3 rounded font-medium">DEP</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW: ASSETS -->
+                <div id="view-assets" class="view-content hidden space-y-6 animate-fade-in">
+                    <div class="glass-panel p-6 rounded-2xl">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-white flex items-center"><i class="fa-solid fa-coins mr-2 text-yellow-500"></i> Баланс Контракту</h3>
+                            <button onclick="loadContractAssets()" class="text-xs bg-white/10 px-2 py-1 rounded hover:bg-white/20"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                        </div>
+                        <div id="assetsList" class="space-y-2">
+                            <div class="text-center text-slate-500 py-10">Завантаження активів...</div>
+                        </div>
+                    </div>
+                    <div class="text-xs text-slate-500 text-center">
+                        * Відображаються лише активи, які були офіційно внесені через функції депозиту контракту (для Swap/Escrow).
+                    </div>
+                </div>
+
+                <!-- VIEW: HISTORY -->
+                <div id="view-history" class="view-content hidden space-y-6 animate-fade-in">
+                    <div class="glass-panel p-6 rounded-2xl">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-white flex items-center"><i class="fa-solid fa-clock-rotate-left mr-2 text-blue-500"></i> Історія подій</h3>
+                            <button onclick="loadContractHistory()" class="text-xs bg-white/10 px-2 py-1 rounded hover:bg-white/20"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                        </div>
+                        <div id="historyList" class="pl-4 border-l-2 border-white/5 space-y-6 relative">
+                            <div class="text-center text-slate-500 py-10">Завантаження історії...</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<!-- JAVASCRIPT LOGIC -->
+<script>
+    // --- CONFIG & ABIS ---
+    const FACTORY_ADDRESS = "0x625bb83EF03CFF058dD81D5Aa4d2dCf5eED3aD17";
+    const CDT_TOKEN_ADDRESS = "0x71343dCd0d18ac98C2511f5ed5CFFe45ab01cC1D";
+
+    const ABIS = {
+        ERC20: [
+            "function balanceOf(address) view returns (uint256)",
+            "function decimals() view returns (uint8)",
+            "function symbol() view returns (string)",
+            "function approve(address spender, uint256 value) external returns (bool)",
+            "function transfer(address to, uint256 amount) external returns (bool)"
+        ],
+        ERC721: [
+            "function setApprovalForAll(address operator, bool approved) external",
+            "function isApprovedForAll(address owner, address operator) view returns (bool)",
+            "function transferFrom(address from, address to, uint256 tokenId)"
+        ],
+        Factory: [
+            "function creationFeeETH() view returns (uint256)",
+            "function maxDiscountPercent() view returns (uint256)",
+            "function cdtToken() view returns (address)",
+            "function createSwap(address _counterparty) payable",
+            "function createEscrow(address _buyer) payable",
+            "function createVesting(address _beneficiary, uint256 _duration) payable",
+            "function createMultiSig(address[] memory _owners, uint256 _requiredApprovals) payable",
+            "event ContractCreated(address indexed creator, address contractAddress, string templateType, address[] participants)"
+        ],
+        Swap: [
+            "function initialize(address, address) external",
+            "function partyA() view returns (address)",
+            "function partyB() view returns (address)",
+            "function nativeDeposits(address) view returns (uint256)",
+            "function confirmations(address) view returns (bool)",
+            "function isFinalized() view returns (bool)",
+            "function isCancelled() view returns (bool)",
+            "function depositNative() payable",
+            "function depositERC20(address token, uint256 amount)",
+            "function depositERC721(address token, uint256 tokenId)",
+            "function confirmSwap()",
+            "function cancelSwap()",
+            "function erc20Deposits(uint256) view returns (address, address, uint256)",
+            "function erc721Deposits(uint256) view returns (address, address, uint256)",
+            "event DepositedNative(address indexed depositor, uint256 amount)",
+            "event DepositedERC20(address indexed depositor, address indexed token, uint256 amount)",
+            "event Swapped()",
+            "event Cancelled(address indexed cancelledBy)"
+        ],
+        Escrow: [
+            "function seller() view returns (address)",
+            "function buyer() view returns (address)",
+            "function currentState() view returns (uint8)",
+            "function nativeDeposits(address) view returns (uint256)",
+            "function lock()",
+            "function release()",
+            "function refund()",
+            "function depositNative() payable",
+            "function depositERC20(address, uint256)",
+            "function depositERC721(address, uint256)",
+            "function erc20Deposits(uint256) view returns (address, address, uint256)",
+            "function erc721Deposits(uint256) view returns (address, address, uint256)",
+            "event DepositedNative(address indexed depositor, uint256 amount)",
+            "event Locked()",
+            "event Released(address indexed releasedBy)",
+            "event Refunded(address indexed refundedBy)"
+        ],
+        Vesting: [
+            "function beneficiary() view returns (address)",
+            "function releaseTime() view returns (uint256)",
+            "function withdrawNative()",
+            "function withdrawERC20(address)",
+            "function withdrawERC721(address, uint256)",
+            "event Initialized(address indexed beneficiary, uint256 releaseTime)",
+            "event WithdrawnNative(address indexed to, uint256 amount)"
+        ],
+        MultiSig: [
+            "function owners(uint256) view returns (address)",
+            "function getOwners() view returns (address[])",
+            "function requiredApprovals() view returns (uint256)",
+            "function getTransactionCount() view returns (uint256)",
+            "function getTransaction(uint256) view returns (address, uint256, bytes, bool, uint256)",
+            "function submitTransaction(address, uint256, bytes) returns (uint256)",
+            "function confirmTransaction(uint256)",
+            "function executeTransaction(uint256)",
+            "function isOwner(address) view returns (bool)",
+            "function confirmations(uint256, address) view returns (bool)",
+            "event TransactionSubmitted(address indexed owner, uint256 indexed txId, address to, uint256 value, bytes data)",
+            "event TransactionExecuted(address indexed owner, uint256 indexed txId)"
+        ]
+    };
+
+    // --- GLOBAL STATE ---
+    let provider, signer, account;
+    let factoryContract, cdtContract;
+    let currentTab = 'Swap';
+    let rawLogs = [];
+    let contractStatuses = {}; // Cache for statuses
+    let listFilter = 'all';
+    let currentContractAddress = null;
+    let currentContractType = null;
+    let finalFee = 0n;
+
+    // --- INIT ---
+    window.addEventListener('load', async () => {
+        initTheme();
+        setupCreateForm();
+
+        if (window.ethereum) {
+            provider = new ethers.BrowserProvider(window.ethereum);
+            const accounts = await provider.listAccounts();
+            if (accounts.length > 0) connectWallet();
+        }
+    });
+
+    function initTheme() {
+        const btn = document.getElementById('themeToggle');
+        const html = document.documentElement;
+        const isDark = localStorage.getItem('theme') !== 'light';
+
+        const updateIcon = () => {
+            if(html.classList.contains('dark')) {
+                document.querySelector('.light-icon').classList.remove('hidden');
+                document.querySelector('.dark-icon').classList.add('hidden');
+            } else {
+                document.querySelector('.light-icon').classList.add('hidden');
+                document.querySelector('.dark-icon').classList.remove('hidden');
+            }
+        }
+        if (!isDark) html.classList.remove('dark');
+        updateIcon();
+
+        btn.addEventListener('click', () => {
+            html.classList.toggle('dark');
+            localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light');
+            updateIcon();
+        });
+    }
+
+    async function connectWallet() {
+        if (!window.ethereum) return notify("Install MetaMask!", 'error');
+        try {
+            signer = await provider.getSigner();
+            account = await signer.getAddress();
+
+            document.getElementById('connectBtn').classList.add('hidden');
+            document.getElementById('walletInfo').classList.remove('hidden');
+            document.getElementById('walletInfo').classList.add('flex');
+            document.getElementById('shortAddress').innerText = `${account.substring(0,6)}...${account.substring(38)}`;
+
+            factoryContract = new ethers.Contract(FACTORY_ADDRESS, ABIS.Factory, signer);
+            cdtContract = new ethers.Contract(CDT_TOKEN_ADDRESS, ABIS.ERC20, signer);
+
+            await updateBalances();
+            loadUserContracts();
+            setInterval(updateBalances, 15000);
+
+        } catch (err) {
+            console.error(err);
+            notify("Connection failed", 'error');
+        }
+    }
+
+    async function updateBalances() {
+        if (!account) return;
+        const bal = await provider.getBalance(account);
+        document.getElementById('polBalance').innerText = parseFloat(ethers.formatEther(bal)).toFixed(4) + " POL";
+
+        try {
+            const cdtBal = await cdtContract.balanceOf(account);
+            const decimals = await cdtContract.decimals();
+            document.getElementById('cdtBalance').innerText = parseFloat(ethers.formatUnits(cdtBal, decimals)).toFixed(0) + " CDT";
+
+            const rawFee = await factoryContract.creationFeeETH();
+            const maxDisc = await factoryContract.maxDiscountPercent();
+
+            const wholeTokens = cdtBal / (10n ** decimals);
+            let discountPercent = wholeTokens / 10n;
+            if(discountPercent > maxDisc) discountPercent = maxDisc;
+
+            const discountAmount = (rawFee * discountPercent) / 100n;
+            finalFee = rawFee - discountAmount;
+
+            document.getElementById('feeDisplay').innerText = ethers.formatEther(finalFee) + " POL";
+
+            if (discountPercent > 0n) {
+                document.getElementById('discountBadge').classList.remove('hidden');
+                document.getElementById('discountVal').innerText = discountPercent.toString();
+            } else {
+                document.getElementById('discountBadge').classList.add('hidden');
+            }
+        } catch (e) { console.log(e); }
+    }
+
+    // --- TABS & UI ---
+    function selectTab(tab) {
+        currentTab = tab;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+            b.classList.remove('bg-brand', 'text-white', 'active');
+            b.classList.add('text-slate-400');
+            if(b.dataset.tab === tab) {
+                b.classList.add('bg-brand', 'text-white', 'active');
+                b.classList.remove('text-slate-400');
+            }
+        });
+        setupCreateForm();
+        renderFilteredList();
+    }
+
+    function switchViewTab(viewName) {
+        document.querySelectorAll('.view-content').forEach(el => el.classList.add('hidden'));
+        document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+        document.querySelectorAll('.view-tab').forEach(el => {
+            el.classList.remove('border-brand', 'text-white');
+            el.classList.add('border-transparent', 'text-slate-400');
+        });
+        const btn = document.getElementById(`tab-${viewName}`);
+        btn.classList.remove('border-transparent', 'text-slate-400');
+        btn.classList.add('border-brand', 'text-white');
+
+        if(viewName === 'assets') loadContractAssets();
+        if(viewName === 'history') loadContractHistory();
+    }
+
+    function setupCreateForm() {
+        const container = document.getElementById('createFormContainer');
+        const inputClass = "w-full glass-input px-3 py-2 rounded-lg text-sm outline-none focus:border-indigo-500 transition font-mono";
+        const labelClass = "block text-xs text-slate-400 mb-1 ml-1 font-bold";
+        let html = '';
+
+        if (currentTab === 'Swap') {
+            html = `<div><label class="${labelClass}">Address Party B</label><input id="inpPartyB" placeholder="0x..." class="${inputClass}"></div>`;
+        } else if (currentTab === 'Escrow') {
+            html = `<div><label class="${labelClass}">Address Buyer</label><input id="inpBuyer" placeholder="0x..." class="${inputClass}"></div>`;
+        } else if (currentTab === 'Vesting') {
+            html = `<div><label class="${labelClass}">Beneficiary Address</label><input id="inpBeneficiary" placeholder="0x..." class="${inputClass} mb-2">
+                        <label class="${labelClass}">Lock Duration (seconds)</label>
+                        <div class="flex gap-2">
+                            <input type="number" id="inpDuration" placeholder="3600" class="${inputClass}">
+                            <select onchange="document.getElementById('inpDuration').value=this.value" class="${inputClass} w-24">
+                                <option value="">Quick</option><option value="60">1m</option><option value="3600">1h</option><option value="86400">1d</option>
+                            </select>
+                        </div></div>`;
+        } else if (currentTab === 'MultiSig') {
+            html = `<div><label class="${labelClass}">Owners (one per line)</label><textarea id="inpOwners" rows="3" placeholder="0x...\n0x..." class="${inputClass} mb-2"></textarea>
+                        <label class="${labelClass}">Required Signatures</label><input type="number" id="inpApprovals" value="1" class="${inputClass}"></div>`;
+        }
+        container.innerHTML = html;
+    }
+
+    // --- ACTIONS: CREATE ---
+    async function createContract() {
+        if (!factoryContract) return notify("Wallet not connected", 'error');
+        const btn = document.getElementById('btnCreate');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Processing...';
+
+        try {
+            let tx;
+            if (currentTab === 'Swap') {
+                const addr = document.getElementById('inpPartyB').value;
+                if(!ethers.isAddress(addr)) throw new Error("Invalid Address");
+                tx = await factoryContract.createSwap(addr, { value: finalFee });
+            } else if (currentTab === 'Escrow') {
+                const addr = document.getElementById('inpBuyer').value;
+                if(!ethers.isAddress(addr)) throw new Error("Invalid Address");
+                tx = await factoryContract.createEscrow(addr, { value: finalFee });
+            } else if (currentTab === 'Vesting') {
+                const ben = document.getElementById('inpBeneficiary').value;
+                const dur = document.getElementById('inpDuration').value;
+                if(!ethers.isAddress(ben)) throw new Error("Invalid Address");
+                tx = await factoryContract.createVesting(ben, dur, { value: finalFee });
+            } else if (currentTab === 'MultiSig') {
+                const owners = document.getElementById('inpOwners').value.split(/[\n,]+/).map(s=>s.trim()).filter(s=>s);
+                const req = document.getElementById('inpApprovals').value;
+                if(owners.length === 0) throw new Error("No owners");
+                tx = await factoryContract.createMultiSig(owners, req, { value: finalFee });
+            }
+
+            notify("Transaction sent!", 'info');
+            await tx.wait();
+            notify("Contract Created!", 'success');
+            loadUserContracts();
+
+        } catch (e) {
+            console.error(e);
+            notify(e.reason || e.message, 'error');
+        } finally {
+            btn.disabled = false;
+            btn.innerText = 'Створити Контракт';
+        }
+    }
+
+    // --- ACTIONS: LIST & FILTER ---
+    async function loadUserContracts() {
+        if (!factoryContract) return;
+        const listEl = document.getElementById('contractsList');
+        listEl.innerHTML = '<div class="text-center text-slate-500 text-xs mt-4"><i class="fa-solid fa-spinner fa-spin"></i> Fetching logs...</div>';
+
+        try {
+            const filter = factoryContract.filters.ContractCreated();
+            const logs = await factoryContract.queryFilter(filter);
+
+            rawLogs = logs.map(l => ({
+                creator: l.args[0],
+                address: l.args[1],
+                type: l.args[2],
+                participants: l.args[3]
+            })).reverse();
+
+            renderFilteredList();
+
+        } catch (e) {
+            console.error(e);
+            listEl.innerHTML = '<div class="text-center text-red-400 text-xs mt-4">Failed to load logs. Try refreshing.</div>';
+        }
+    }
+
+    function setFilter(f) {
+        listFilter = f;
+        document.querySelectorAll('.filter-chip').forEach(b => {
+            b.classList.remove('bg-white/5', 'active', 'text-white');
+            b.classList.add('text-slate-400');
+        });
+        event.target.classList.add('bg-white/5', 'active', 'text-white');
+        event.target.classList.remove('text-slate-400');
+        renderFilteredList();
+    }
+
+    async function renderFilteredList() {
+        const listEl = document.getElementById('contractsList');
+        listEl.innerHTML = '';
+
+        const onlyActive = document.getElementById('onlyActiveCheck').checked;
+
+        const filtered = rawLogs.filter(item => {
+            if (item.type !== currentTab) return false;
+
+            // Role Filter
+            const isCreator = item.creator.toLowerCase() === account.toLowerCase();
+            const isMember = item.participants.some(p => p.toLowerCase() === account.toLowerCase());
+            if (listFilter === 'created' && !isCreator) return false;
+            if (listFilter === 'member' && (!isMember || isCreator)) return false;
+            if (!isCreator && !isMember) return false;
+
+            // Status Filter (Async check needed, implementing visual hide for now if cached)
+            if (onlyActive && contractStatuses[item.address] && contractStatuses[item.address].isClosed) return false;
+
+            return true;
+        });
+
+        if (filtered.length === 0) {
+            listEl.innerHTML = '<div class="text-center text-slate-500 text-xs mt-10">Contract not found</div>';
+            return;
+        }
+
+        filtered.forEach(item => {
+            const el = document.createElement('div');
+            el.className = "p-3 bg-white/5 border border-white/5 rounded-lg hover:bg-white/10 cursor-pointer transition group relative overflow-hidden";
+            el.id = `card-${item.address}`;
+            el.onclick = () => loadContractInterface(item.address, item.type);
+
+            el.innerHTML = `
+                    <div class="flex justify-between items-center mb-1 relative z-10">
+                        <span class="text-[10px] font-bold bg-indigo-500/20 text-indigo-300 px-1.5 rounded">${item.type}</span>
+                        <span id="status-badge-${item.address}" class="text-[9px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-400">Loading...</span>
+                    </div>
+                    <div class="font-mono text-xs text-slate-300 group-hover:text-white truncate relative z-10">${item.address}</div>
+                    <div class="absolute bottom-0 right-0 p-1 opacity-5 text-4xl text-white pointer-events-none">
+                        <i class="fa-solid ${getIcon(item.type)}"></i>
+                    </div>
+                `;
+            listEl.appendChild(el);
+
+            fetchContractStatus(item, onlyActive);
+        });
+    }
+
+    async function fetchContractStatus(item, hideIfClosed) {
+        try {
+            // If cached
+            if (contractStatuses[item.address]) {
+                updateStatusUI(item.address, contractStatuses[item.address]);
+                if (hideIfClosed && contractStatuses[item.address].isClosed) document.getElementById(`card-${item.address}`).classList.add('hidden');
+                return;
+            }
+
+            let status = "Active";
+            let colorClass = "bg-blue-500/20 text-blue-300";
+            let isClosed = false;
+
+            if (item.type === 'Escrow') {
+                const c = new ethers.Contract(item.address, ABIS.Escrow, provider);
+                const s = Number(await c.currentState());
+                const states = ["Created", "Locked", "Released", "Refunded"];
+                const colors = ["bg-blue-500/20 text-blue-300", "bg-yellow-500/20 text-yellow-300", "bg-green-500/20 text-green-300", "bg-red-500/20 text-red-300"];
+                status = states[s];
+                colorClass = colors[s];
+                isClosed = (s === 2 || s === 3);
+            } else if (item.type === 'Swap') {
+                const c = new ethers.Contract(item.address, ABIS.Swap, provider);
+                const fin = await c.isFinalized();
+                const canc = await c.isCancelled();
+                if(fin) { status="Finalized"; colorClass="bg-green-500/20 text-green-300"; isClosed=true; }
+                else if(canc) { status="Cancelled"; colorClass="bg-red-500/20 text-red-300"; isClosed=true; }
+                else { status="Active"; colorClass="bg-blue-500/20 text-blue-300"; }
+            } else if (item.type === 'Vesting') {
+                const c = new ethers.Contract(item.address, ABIS.Vesting, provider);
+                const rel = Number(await c.releaseTime());
+                const isLocked = (Date.now() / 1000) < rel;
+                status = isLocked ? "Locked" : "Unlocked";
+                colorClass = isLocked ? "bg-yellow-500/20 text-yellow-300" : "bg-green-500/20 text-green-300";
+            } else if (item.type === 'MultiSig') {
+                const c = new ethers.Contract(item.address, ABIS.MultiSig, provider);
+                const req = await c.requiredApprovals();
+                status = `Needs ${req} Sigs`;
+            }
+
+            contractStatuses[item.address] = { status, colorClass, isClosed };
+            updateStatusUI(item.address, contractStatuses[item.address]);
+
+            if (hideIfClosed && isClosed) document.getElementById(`card-${item.address}`).classList.add('hidden');
+
+        } catch (e) { console.log(e); }
+    }
+
+    function updateStatusUI(addr, data) {
+        const badge = document.getElementById(`status-badge-${addr}`);
+        if (badge) {
+            badge.innerText = data.status;
+            badge.className = `text-[9px] px-1.5 py-0.5 rounded ${data.colorClass}`;
+        }
+    }
+
+    // --- MAIN WORKSPACE LOGIC ---
+    function searchContract() {
+        const addr = document.getElementById('searchInput').value;
+        if(ethers.isAddress(addr)) {
+            loadContractInterface(addr, currentTab);
+        } else {
+            notify("Invalid Address", 'error');
+        }
+    }
+
+    async function loadContractInterface(address, type) {
+        currentContractAddress = address;
+        currentContractType = type;
+
+        document.getElementById('placeholderState').classList.add('hidden');
+        document.getElementById('contractInterface').classList.remove('hidden');
+
+        document.getElementById('ciType').innerText = type.toUpperCase();
+        document.getElementById('ciAddress').innerText = address;
+        document.getElementById('ciAddress').href = `https://amoy.polygonscan.com/address/${address}`;
+        document.getElementById('ciIcon').innerHTML = `<i class="fa-solid ${getIcon(type)}"></i>`;
+        document.getElementById('bgIcon').className = `fa-solid ${getIcon(type)}`;
+
+        switchViewTab('overview'); // Reset to overview
+        await refreshCurrentContract();
+    }
+
+    async function refreshCurrentContract() {
+        if (!currentContractAddress) return;
+        const container = document.getElementById('ciBody');
+        container.innerHTML = '<div class="text-center py-10"><i class="fa-solid fa-circle-notch fa-spin text-3xl text-indigo-500"></i></div>';
+
+        try {
+            if(currentContractType === 'Swap') await renderSwap(container);
+            else if(currentContractType === 'Escrow') await renderEscrow(container);
+            else if(currentContractType === 'Vesting') await renderVesting(container);
+            else if(currentContractType === 'MultiSig') await renderMultiSig(container);
+        } catch(e) {
+            container.innerHTML = `<div class="p-4 bg-red-500/10 border border-red-500/20 text-red-300 rounded text-center">Error loading contract. Check type or network.<br>${e.message}</div>`;
+        }
+    }
+
+    // --- ASSETS LOGIC ---
+    async function loadContractAssets() {
+        if(!currentContractAddress) return;
+        const el = document.getElementById('assetsList');
+        el.innerHTML = '<div class="text-center py-4"><i class="fa-solid fa-spinner fa-spin"></i> Checking assets...</div>';
+
+        let itemsHtml = '';
+
+        try {
+            // 1. Check Native
+            const nativeBal = await provider.getBalance(currentContractAddress);
+            itemsHtml += `
+                    <div class="flex justify-between items-center p-3 bg-white/5 rounded border border-white/5">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center text-purple-400 font-bold">P</div>
+                            <div><div class="font-bold text-sm">POL (Native)</div><div class="text-xs text-slate-400">Polygon Token</div></div>
+                        </div>
+                        <div class="font-mono font-bold">${parseFloat(ethers.formatEther(nativeBal)).toFixed(4)}</div>
+                    </div>
+                `;
+
+            // 2. Check ERC20s (Only for templates that track them)
+            if(currentContractType === 'Escrow' || currentContractType === 'Swap') {
+                const c = new ethers.Contract(currentContractAddress, ABIS[currentContractType], provider);
+                // This assumes we can iterate. Since public arrays don't have a count getter easily in Ethers without indexer...
+                // We will iterate until failure (up to 10 for demo)
+                for(let i=0; i<10; i++) {
+                    try {
+                        const dep = await c.erc20Deposits(i); // depositor, token, amount
+                        const tokenAddr = dep[1];
+                        const amount = dep[2];
+
+                        // Check token symbol
+                        const tC = new ethers.Contract(tokenAddr, ABIS.ERC20, provider);
+                        const sym = await tC.symbol().catch(()=>"ERC20");
+                        const dec = await tC.decimals().catch(()=>18);
+                        const fmtAmt = ethers.formatUnits(amount, dec);
+
+                        itemsHtml += `
+                                <div class="flex justify-between items-center p-3 bg-white/5 rounded border border-white/5 mt-2">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 text-xs"><i class="fa-solid fa-coins"></i></div>
+                                        <div><div class="font-bold text-sm">${sym}</div><div class="text-xs text-slate-400 font-mono">${tokenAddr.substring(0,6)}...</div></div>
+                                    </div>
+                                    <div class="font-mono font-bold">${parseFloat(fmtAmt).toFixed(2)}</div>
+                                </div>
+                            `;
+                    } catch(e) { break; } // Stop if array out of bounds
+                }
+            }
+
+            el.innerHTML = itemsHtml;
+
+        } catch(e) {
+            el.innerHTML = '<div class="text-red-400 text-center text-sm">Error loading assets</div>';
+        }
+    }
+
+    // --- HISTORY LOGIC ---
+    async function loadContractHistory() {
+        if(!currentContractAddress) return;
+        const el = document.getElementById('historyList');
+        el.innerHTML = '<div class="text-center py-4"><i class="fa-solid fa-spinner fa-spin"></i> Fetching events...</div>';
+
+        try {
+            const c = new ethers.Contract(currentContractAddress, ABIS[currentContractType], provider);
+            // Query all events
+            const events = await c.queryFilter("*", -50000); // Last 50k blocks
+            const sorted = events.sort((a,b) => b.blockNumber - a.blockNumber); // Newest first
+
+            if(sorted.length === 0) {
+                el.innerHTML = '<div class="text-slate-500 text-center text-sm">No events found recently.</div>';
+                return;
+            }
+
+            let html = '';
+            for (const ev of sorted) {
+                // Try to get block timestamp
+                const block = await ev.getBlock();
+                const date = new Date(block.timestamp * 1000).toLocaleString();
+                let argsStr = '';
+                // Simple parsing of args
+                if(ev.args) {
+                    // Filter out obvious big objects
+                    argsStr = ev.args.map(a => a.toString().substring(0,10) + (a.toString().length>10?'...':'')).join(', ');
+                }
+
+                html += `
+                        <div class="timeline-item relative mb-4 last:mb-0">
+                            <div class="text-xs text-slate-500 mb-0.5">${date}</div>
+                            <div class="font-bold text-white text-sm">${ev.eventName || "Unknown Event"}</div>
+                            <div class="text-xs text-indigo-300 font-mono mt-1 break-all">${argsStr}</div>
+                        </div>
+                     `;
+            }
+            el.innerHTML = html;
+
+        } catch(e) {
+            console.error(e);
+            el.innerHTML = '<div class="text-red-400 text-center text-sm">Failed to load history</div>';
+        }
+    }
+
+    // --- RENDERERS ---
+    // (Existing logic kept, just ensuring it updates header/status correctly)
+
+    async function renderSwap(container) {
+        const c = new ethers.Contract(currentContractAddress, ABIS.Swap, signer);
+        const [pA, pB, balA, balB, confA, confB, fin, canc] = await Promise.all([
+            c.partyA(), c.partyB(),
+            c.nativeDeposits(await c.partyA()), c.nativeDeposits(await c.partyB()),
+            c.confirmations(await c.partyA()), c.confirmations(await c.partyB()),
+            c.isFinalized(), c.isCancelled()
+        ]);
+
+        const status = fin ? "FINALIZED" : (canc ? "CANCELLED" : "ACTIVE");
+        updateHeaderStatus(status, fin ? "green" : (canc ? "red" : "blue"));
+
+        const blockClass = "p-4 border rounded-xl bg-black/20 flex-1 relative transition-all";
+
+        container.innerHTML = `
+                <div class="flex flex-col md:flex-row gap-4">
+                    <div class="${blockClass} ${confA ? 'border-green-500/50 shadow-[0_0_15px_rgba(34,197,94,0.1)]' : 'border-white/10'}">
+                        ${confA ? '<div class="absolute top-2 right-2 text-green-400"><i class="fa-solid fa-circle-check"></i></div>' : ''}
+                        <h4 class="text-xs text-slate-400 uppercase font-bold mb-2">Party A</h4>
+                        <div class="font-mono text-sm mb-2 truncate text-indigo-300 cursor-pointer" onclick="copyToClipboard('${pA}')">${pA}</div>
+                        <div class="text-xl font-bold text-white mb-1">${ethers.formatEther(balA)} <span class="text-xs text-indigo-400">POL</span></div>
+                    </div>
+                    <div class="${blockClass} ${confB ? 'border-green-500/50 shadow-[0_0_15px_rgba(34,197,94,0.1)]' : 'border-white/10'}">
+                        ${confB ? '<div class="absolute top-2 right-2 text-green-400"><i class="fa-solid fa-circle-check"></i></div>' : ''}
+                        <h4 class="text-xs text-slate-400 uppercase font-bold mb-2">Party B</h4>
+                        <div class="font-mono text-sm mb-2 truncate text-indigo-300 cursor-pointer" onclick="copyToClipboard('${pB}')">${pB}</div>
+                        <div class="text-xl font-bold text-white mb-1">${ethers.formatEther(balB)} <span class="text-xs text-indigo-400">POL</span></div>
+                    </div>
+                </div>
+                ${(!fin && !canc) ? `
+                <div class="flex justify-center gap-4 mt-4">
+                    <button onclick="genericTx('confirmSwap')" class="bg-green-600 hover:bg-green-500 text-white px-8 py-3 rounded-lg font-bold shadow-lg transition transform hover:scale-105">Підтвердити (Confirm)</button>
+                    <button onclick="genericTx('cancelSwap')" class="border border-red-500/50 text-red-400 hover:bg-red-500/10 px-6 py-3 rounded-lg font-bold transition">Скасувати</button>
+                </div>` : ''}
+            `;
+    }
+
+    async function renderEscrow(container) {
+        const c = new ethers.Contract(currentContractAddress, ABIS.Escrow, signer);
+        const [seller, buyer, state] = await Promise.all([c.seller(), c.buyer(), c.currentState()]);
+        const states = ["CREATED", "LOCKED", "RELEASED", "REFUNDED"];
+        const colors = ["blue", "yellow", "green", "red"];
+
+        updateHeaderStatus(states[state], colors[state]);
+
+        container.innerHTML = `
+                 <div class="grid grid-cols-2 gap-4">
+                    <div class="glass-panel p-4 rounded-xl">
+                        <div class="text-xs text-slate-400 font-bold">SELLER</div>
+                        <div class="font-mono text-sm truncate text-indigo-300 cursor-pointer" onclick="copyToClipboard('${seller}')">${seller}</div>
+                    </div>
+                     <div class="glass-panel p-4 rounded-xl">
+                        <div class="text-xs text-slate-400 font-bold">BUYER</div>
+                        <div class="font-mono text-sm truncate text-indigo-300 cursor-pointer" onclick="copyToClipboard('${buyer}')">${buyer}</div>
+                    </div>
+                </div>
+
+                <div class="flex justify-center gap-4 mt-6">
+                    ${state == 0 ? `<button onclick="genericTx('lock')" class="bg-yellow-600 hover:bg-yellow-500 text-white px-8 py-3 rounded-xl font-bold shadow-lg shadow-yellow-500/20 animate-pulse">🔒 LOCK CONTRACT</button>` : ''}
+                    ${state == 1 ? `
+                        <button onclick="genericTx('release')" class="bg-green-600 hover:bg-green-500 text-white px-6 py-2 rounded-lg font-bold shadow-lg">✅ Release (Seller)</button>
+                        <button onclick="genericTx('refund')" class="bg-red-600 hover:bg-red-500 text-white px-6 py-2 rounded-lg font-bold shadow-lg">↩️ Refund (Buyer)</button>
+                    ` : ''}
+                </div>
+            `;
+    }
+
+    async function renderVesting(container) {
+        const c = new ethers.Contract(currentContractAddress, ABIS.Vesting, signer);
+        const [ben, relTime] = await Promise.all([c.beneficiary(), c.releaseTime()]);
+        const now = Math.floor(Date.now()/1000);
+        const isLocked = now < relTime;
+        const dateStr = new Date(Number(relTime) * 1000).toLocaleString();
+
+        updateHeaderStatus(isLocked ? "LOCKED" : "UNLOCKED", isLocked ? "yellow" : "green");
+
+        container.innerHTML = `
+                <div class="text-center py-6">
+                    <div class="text-sm text-slate-400 mb-2">Час розблокування</div>
+                    <div class="text-3xl font-bold text-white mb-6 font-mono">${dateStr}</div>
+
+                    <div class="glass-panel p-4 rounded-xl inline-block text-left max-w-md w-full mb-6">
+                        <div class="text-xs text-slate-400">Бенефіціар</div>
+                        <div class="font-mono text-sm break-all text-indigo-300 cursor-pointer" onclick="copyToClipboard('${ben}')">${ben}</div>
+                    </div>
+
+                    ${!isLocked ? `
+                        <div class="mt-4 p-4 bg-green-500/10 border border-green-500/20 rounded-xl">
+                            <h4 class="text-green-400 font-bold mb-3">Виведення Коштів</h4>
+                            <button onclick="genericTx('withdrawNative')" class="bg-indigo-600 text-white px-6 py-2 rounded-lg font-bold shadow-lg mr-2 mb-2">Вивести POL</button>
+                            <div class="flex max-w-sm mx-auto gap-2 mt-2">
+                                <input id="wdErc20" placeholder="Token Address" class="glass-input w-full px-2 py-1 rounded text-sm">
+                                <button onclick="vestingWithdrawToken()" class="bg-indigo-600 text-white px-3 py-1 rounded text-xs">Token</button>
+                            </div>
+                        </div>
+                    ` : '<div class="text-yellow-500 font-bold bg-yellow-500/10 p-4 rounded-xl border border-yellow-500/20"><i class="fa-solid fa-lock mr-2"></i> Кошти заблоковано</div>'}
+                </div>
+            `;
+    }
+
+    async function renderMultiSig(container) {
+        const c = new ethers.Contract(currentContractAddress, ABIS.MultiSig, signer);
+        const req = await c.requiredApprovals();
+        const count = await c.getTransactionCount();
+
+        updateHeaderStatus(`Req: ${req} Sigs`, "blue");
+
+        let listHtml = '';
+        for(let i=0; i<count; i++) {
+            const tx = await c.getTransaction(i);
+            const confirmedByMe = await c.confirmations(i, account);
+
+            listHtml += `
+                    <div class="p-3 border-b border-white/5 flex justify-between items-center hover:bg-white/5 transition">
+                        <div>
+                            <span class="font-bold text-indigo-400 mr-2">#${i}</span>
+                            <span class="text-xs text-slate-300">To: ${tx[0].substring(0,6)}...</span>
+                            <span class="text-xs text-green-400 ml-2 font-mono">${ethers.formatEther(tx[1])} POL</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] bg-white/10 px-2 py-1 rounded text-slate-300">${tx[4]}/${req} Sigs</span>
+                            ${tx[3] ? '<span class="text-green-500 text-xs font-bold px-2">EXEC</span>' :
+                `<div class="flex gap-1">
+                                    ${!confirmedByMe ? `<button onclick="multiSigAct(${i}, 'confirm')" class="bg-blue-600 hover:bg-blue-500 text-white text-[10px] px-2 py-1 rounded">Sign</button>` : `<span class="text-slate-500 text-[10px] px-2"><i class="fa-solid fa-check"></i></span>`}
+                                    ${tx[4] >= req ? `<button onclick="multiSigAct(${i}, 'exec')" class="bg-green-600 hover:bg-green-500 text-white text-[10px] px-2 py-1 rounded">Exec</button>` : ''}
+                                </div>`
+            }
+                        </div>
+                    </div>
+                `;
+        }
+
+        container.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 h-[400px]">
+                    <div class="glass-panel p-4 rounded-xl flex flex-col">
+                        <h4 class="font-bold mb-4 text-indigo-300"><i class="fa-solid fa-plus-circle mr-2"></i>Створити Транзакцію</h4>
+                        <input id="msTo" placeholder="To Address" class="glass-input w-full p-2 rounded mb-2 text-sm">
+                        <input id="msVal" type="number" placeholder="Amount (POL)" class="glass-input w-full p-2 rounded mb-2 text-sm">
+                        <textarea id="msData" placeholder="Data (0x...)" rows="3" class="glass-input w-full p-2 rounded mb-4 text-sm font-mono"></textarea>
+                        <button onclick="submitMultiSig()" class="mt-auto bg-indigo-600 hover:bg-indigo-500 text-white py-2 rounded font-bold shadow-lg">Створити</button>
+                    </div>
+                    <div class="glass-panel rounded-xl flex flex-col overflow-hidden">
+                        <h4 class="p-4 font-bold bg-white/5 border-b border-white/5">Черга транзакцій</h4>
+                        <div class="overflow-y-auto flex-1 p-2 space-y-1 scrollbar-thin">
+                            ${listHtml || '<div class="text-center text-slate-500 mt-10">Empty</div>'}
+                        </div>
+                    </div>
+                </div>
+            `;
+    }
+
+    // --- INTERACTION HANDLERS ---
+    async function genericTx(method) {
+        if(!currentContractAddress) return;
+        try {
+            const c = new ethers.Contract(currentContractAddress, ABIS[currentContractType], signer);
+            notify(`Sending ${method}...`, 'info');
+            const tx = await c[method]();
+            await tx.wait();
+            notify("Success!", 'success');
+            refreshCurrentContract();
+            if(!document.getElementById('view-history').classList.contains('hidden')) loadContractHistory();
+        } catch(e) { notify(e.reason||e.message, 'error'); }
+    }
+
+    async function depositNative() {
+        const amt = document.getElementById('depNativeAmount').value;
+        if(!amt) return notify("Enter Amount", 'error');
+        try {
+            notify("Depositing...", 'info');
+            if (currentContractType === 'MultiSig') {
+                const tx = await signer.sendTransaction({ to: currentContractAddress, value: ethers.parseEther(amt)});
+                await tx.wait();
+            } else {
+                const c = new ethers.Contract(currentContractAddress, ["function depositNative() payable"], signer);
+                const tx = await c.depositNative({ value: ethers.parseEther(amt) });
+                await tx.wait();
+            }
+            notify("Deposited!", 'success');
+            refreshCurrentContract();
+            loadContractAssets();
+        } catch(e) { notify(e.message, 'error'); }
+    }
+
+    async function depositERC20() {
+        const t = document.getElementById('depErc20Addr').value;
+        const a = document.getElementById('depErc20Amount').value;
+        if(!t || !a) return notify("Invalid inputs", 'error');
+        try {
+            const erc = new ethers.Contract(t, ABIS.ERC20, signer);
+            const dec = await erc.decimals();
+            const amt = ethers.parseUnits(a, dec);
+
+            notify("Approving...", 'info');
+            await (await erc.approve(currentContractAddress, amt)).wait();
+
+            notify("Depositing...", 'info');
+            if(currentContractType === 'Vesting' || currentContractType === 'MultiSig') {
+                await (await erc.transfer(currentContractAddress, amt)).wait();
+            } else {
+                const c = new ethers.Contract(currentContractAddress, ["function depositERC20(address,uint256)"], signer);
+                await (await c.depositERC20(t, amt)).wait();
+            }
+            notify("Success", 'success');
+            refreshCurrentContract();
+            loadContractAssets();
+        } catch(e) { notify(e.message, 'error'); }
+    }
+
+    async function depositERC721() {
+        const t = document.getElementById('depNftAddr').value;
+        const i = document.getElementById('depNftId').value;
+        if(!t || !i) return notify("Invalid inputs", 'error');
+        try {
+            const nft = new ethers.Contract(t, ABIS.ERC721, signer);
+            notify("Approving...", 'info');
+            await (await nft.setApprovalForAll(currentContractAddress, true)).wait();
+
+            notify("Depositing...", 'info');
+            const c = new ethers.Contract(currentContractAddress, ["function depositERC721(address,uint256)"], signer);
+            await (await c.depositERC721(t, i)).wait();
+            notify("Success", 'success');
+        } catch(e) { notify(e.message, 'error'); }
+    }
+
+    async function vestingWithdrawToken() {
+        const t = document.getElementById('wdErc20').value;
+        if(!t) return;
+        try {
+            const c = new ethers.Contract(currentContractAddress, ABIS.Vesting, signer);
+            await (await c.withdrawERC20(t)).wait();
+            notify("Withdrawn", 'success');
+        } catch(e){ notify(e.message, 'error'); }
+    }
+
+    async function submitMultiSig() {
+        const to = document.getElementById('msTo').value;
+        const val = document.getElementById('msVal').value || "0";
+        const data = document.getElementById('msData').value || "0x";
+        try {
+            const c = new ethers.Contract(currentContractAddress, ABIS.MultiSig, signer);
+            await (await c.submitTransaction(to, ethers.parseEther(val), data)).wait();
+            notify("Tx Submitted", 'success');
+            refreshCurrentContract();
+        } catch(e){ notify(e.message, 'error'); }
+    }
+
+    async function multiSigAct(id, type) {
+        try {
+            const c = new ethers.Contract(currentContractAddress, ABIS.MultiSig, signer);
+            const method = type === 'confirm' ? 'confirmTransaction' : 'executeTransaction';
+            await (await c[method](id)).wait();
+            notify("Done", 'success');
+            refreshCurrentContract();
+        } catch(e){ notify(e.message, 'error'); }
+    }
+
+    // --- UTILS ---
+    function notify(msg, type='info') {
+        Toastify({
+            text: msg,
+            duration: 3000,
+            gravity: "bottom",
+            position: "right",
+            style: {
+                background: type==='error'?"#ef4444":(type==='success'?"#22c55e":"#6366f1"),
+                borderRadius: "8px",
+                boxShadow: "0 4px 12px rgba(0,0,0,0.15)"
+            }
+        }).showToast();
+    }
+
+    function copyAddress() { copyToClipboard(account); }
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text);
+        notify("Copied to clipboard", 'success');
+    }
+    function getIcon(type) {
+        const map = { 'Swap': 'fa-right-left', 'Escrow': 'fa-handshake', 'Vesting': 'fa-hourglass-half', 'MultiSig': 'fa-users-gear' };
+        return map[type] || 'fa-file';
+    }
+    function updateHeaderStatus(text, color) {
+        const el = document.getElementById('ciStatus');
+        el.innerText = text;
+        const map = {
+            green: "bg-green-500/20 text-green-300",
+            red: "bg-red-500/20 text-red-300",
+            yellow: "bg-yellow-500/20 text-yellow-300",
+            blue: "bg-blue-500/20 text-blue-300"
+        };
+        el.className = `px-2 py-0.5 text-xs font-bold rounded uppercase tracking-wider ${map[color]||map.blue}`;
+    }
+</script>
+</body>
+</html>
