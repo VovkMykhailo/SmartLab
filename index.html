@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Lab - Web3 Interface (Pro)</title>
+    <title>Magister Lab</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Ethers.js V6 -->
@@ -56,7 +56,7 @@
             <i class="fa-solid fa-cube text-white text-xl"></i>
         </div>
         <div>
-            <h1 class="text-xl font-bold tracking-wide text-white dark:text-white light:text-slate-800">Smart Lab</h1>
+            <h1 class="text-xl font-bold tracking-wide text-white dark:text-white light:text-slate-800">Magister Lab</h1>
             <span class="text-xs text-indigo-400 font-mono tracking-wider">FACTORY V1.3 PRO</span>
         </div>
     </div>
@@ -742,7 +742,7 @@
 
         document.getElementById('ciType').innerText = type.toUpperCase();
         document.getElementById('ciAddress').innerText = address;
-        document.getElementById('ciAddress').href = `https://amoy.polygonscan.com/address/${address}`;
+        document.getElementById('ciAddress').href = `https://polygonscan.com/address/${address}`;
         document.getElementById('ciIcon').innerHTML = `<i class="fa-solid ${getIcon(type)}"></i>`;
         document.getElementById('bgIcon').className = `fa-solid ${getIcon(type)}`;
 
@@ -1041,7 +1041,7 @@
         if(!amt) return notify("Enter Amount", 'error');
         try {
             notify("Depositing...", 'info');
-            if (currentContractType === 'MultiSig') {
+            if (currentContractType === 'MultiSig'|| currentContractType === 'Vesting') {
                 const tx = await signer.sendTransaction({ to: currentContractAddress, value: ethers.parseEther(amt)});
                 await tx.wait();
             } else {
