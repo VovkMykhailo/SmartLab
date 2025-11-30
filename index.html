@@ -57,7 +57,7 @@
         </div>
         <div>
             <h1 class="text-xl font-bold tracking-wide text-white dark:text-white light:text-slate-800">Magister Lab</h1>
-            <span class="text-xs text-indigo-400 font-mono tracking-wider">FACTORY V1.3 PRO</span>
+            <span class="text-xs text-indigo-400 font-mono tracking-wider">Фабрика контрактів</span>
         </div>
     </div>
 
@@ -72,7 +72,7 @@
                 <span id="polBalance" class="text-xs font-bold text-white">0 POL</span>
                 <span id="cdtBalance" class="text-[10px] text-indigo-400">0 CDT</span>
             </div>
-            <div class="bg-brand px-3 py-1.5 rounded-full text-xs font-mono text-white shadow-lg cursor-pointer hover:bg-brand-dark transition" onclick="copyAddress()" title="Copy Address">
+            <div class="bg-brand px-3 py-1.5 rounded-full text-xs font-mono text-white shadow-lg cursor-pointer hover:bg-brand-dark transition" onclick="copyAddress()" title="Скопіювати адресу">
                 <span id="shortAddress">0x...</span> <i class="fa-regular fa-copy ml-1"></i>
             </div>
         </div>
@@ -96,10 +96,10 @@
             </div>
 
             <div class="grid grid-cols-4 gap-1 p-1 bg-black/20 rounded-lg mb-5">
-                <button onclick="selectTab('Swap')" class="tab-btn active text-xs py-1.5 rounded font-medium transition-all bg-brand text-white" data-tab="Swap">Swap</button>
-                <button onclick="selectTab('Escrow')" class="tab-btn text-xs py-1.5 rounded font-medium transition-all text-slate-400 hover:text-white" data-tab="Escrow">Escrow</button>
-                <button onclick="selectTab('Vesting')" class="tab-btn text-xs py-1.5 rounded font-medium transition-all text-slate-400 hover:text-white" data-tab="Vesting">Vest</button>
-                <button onclick="selectTab('MultiSig')" class="tab-btn text-xs py-1.5 rounded font-medium transition-all text-slate-400 hover:text-white" data-tab="MultiSig">Multi</button>
+                <button onclick="selectTab('Swap')" class="tab-btn active text-xs py-1.5 rounded font-medium transition-all bg-brand text-white" data-tab="Swap">Обмін</button>
+                <button onclick="selectTab('Escrow')" class="tab-btn text-xs py-1.5 rounded font-medium transition-all text-slate-400 hover:text-white" data-tab="Escrow">Передача</button>
+                <button onclick="selectTab('Vesting')" class="tab-btn text-xs py-1.5 rounded font-medium transition-all text-slate-400 hover:text-white" data-tab="Vesting">Вестинг</button>
+                <button onclick="selectTab('MultiSig')" class="tab-btn text-xs py-1.5 rounded font-medium transition-all text-slate-400 hover:text-white" data-tab="MultiSig">Спільний</br>гаманець</button>
             </div>
 
             <div id="createFormContainer" class="space-y-3">
@@ -126,18 +126,18 @@
             <div class="p-4 pb-2">
                 <div class="flex justify-between items-center mb-2">
                     <h3 class="text-sm font-bold text-slate-300">Мої Контракти</h3>
-                    <button onclick="loadUserContracts()" class="text-slate-500 hover:text-white transition" title="Refresh"><i class="fa-solid fa-rotate"></i></button>
+                    <button onclick="loadUserContracts()" class="text-slate-500 hover:text-white transition" title="Оновити список"><i class="fa-solid fa-rotate"></i></button>
                 </div>
                 <!-- Additional Filter -->
                 <label class="flex items-center gap-2 text-xs text-slate-400 cursor-pointer">
                     <input type="checkbox" id="onlyActiveCheck" onchange="renderFilteredList()" class="rounded bg-white/10 border-white/20 text-indigo-500 focus:ring-0">
-                    <span>Тільки активні (Active)</span>
+                    <span>Тільки активні</span>
                 </label>
             </div>
 
             <div class="px-4 pb-3 flex gap-2">
                 <button onclick="setFilter('all')" class="filter-chip text-[10px] px-2 py-1 rounded border border-white/10 bg-white/5 hover:bg-white/10 active text-white">Всі</button>
-                <button onclick="setFilter('created')" class="filter-chip text-[10px] px-2 py-1 rounded border border-white/10 hover:bg-white/10 text-slate-400">Я створив</button>
+                <button onclick="setFilter('created')" class="filter-chip text-[10px] px-2 py-1 rounded border border-white/10 hover:bg-white/10 text-slate-400">Створив</button>
                 <button onclick="setFilter('member')" class="filter-chip text-[10px] px-2 py-1 rounded border border-white/10 hover:bg-white/10 text-slate-400">Учасник</button>
             </div>
 
@@ -197,7 +197,7 @@
                             </div>
                         </div>
                     </div>
-                    <button onclick="refreshCurrentContract()" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center transition z-10">
+                    <button onclick="refreshCurrentContract()" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center transition z-10" title="Оновити дані">
                         <i class="fa-solid fa-arrows-rotate"></i>
                     </button>
                 </div>
@@ -231,9 +231,9 @@
                             <div class="bg-black/20 p-3 rounded-lg border border-white/5">
                                 <label class="text-[10px] text-slate-400 uppercase font-bold">ERC20 Token</label>
                                 <div class="mt-2 space-y-2">
-                                    <input type="text" id="depErc20Addr" placeholder="Token Address (0x...)" class="glass-input w-full px-2 py-1 rounded text-xs font-mono">
+                                    <input type="text" id="depErc20Addr" placeholder="Адреса токена (0x...)" class="glass-input w-full px-2 py-1 rounded text-xs font-mono">
                                     <div class="flex gap-2">
-                                        <input type="number" id="depErc20Amount" placeholder="Amount" class="glass-input w-full px-2 py-1 rounded text-sm">
+                                        <input type="number" id="depErc20Amount" placeholder="Кількість" class="glass-input w-full px-2 py-1 rounded text-sm">
                                         <button onclick="depositERC20()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3 rounded font-medium">DEP</button>
                                     </div>
                                 </div>
@@ -242,9 +242,9 @@
                             <div class="bg-black/20 p-3 rounded-lg border border-white/5">
                                 <label class="text-[10px] text-slate-400 uppercase font-bold">ERC721 NFT</label>
                                 <div class="mt-2 space-y-2">
-                                    <input type="text" id="depNftAddr" placeholder="NFT Address (0x...)" class="glass-input w-full px-2 py-1 rounded text-xs font-mono">
+                                    <input type="text" id="depNftAddr" placeholder="Адреса NFT (0x...)" class="glass-input w-full px-2 py-1 rounded text-xs font-mono">
                                     <div class="flex gap-2">
-                                        <input type="number" id="depNftId" placeholder="ID" class="glass-input w-full px-2 py-1 rounded text-sm">
+                                        <input type="number" id="depNftId" placeholder="ID токена" class="glass-input w-full px-2 py-1 rounded text-sm">
                                         <button onclick="depositERC721()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3 rounded font-medium">DEP</button>
                                     </div>
                                 </div>
@@ -258,7 +258,7 @@
                     <div class="glass-panel p-6 rounded-2xl">
                         <div class="flex justify-between items-center mb-4">
                             <h3 class="font-bold text-white flex items-center"><i class="fa-solid fa-coins mr-2 text-yellow-500"></i> Баланс Контракту</h3>
-                            <button onclick="loadContractAssets()" class="text-xs bg-white/10 px-2 py-1 rounded hover:bg-white/20"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                            <button onclick="loadContractAssets()" class="text-xs bg-white/10 px-2 py-1 rounded hover:bg-white/20"><i class="fa-solid fa-rotate"></i> Оновити</button>
                         </div>
                         <div id="assetsList" class="space-y-2">
                             <div class="text-center text-slate-500 py-10">Завантаження активів...</div>
@@ -274,7 +274,7 @@
                     <div class="glass-panel p-6 rounded-2xl">
                         <div class="flex justify-between items-center mb-4">
                             <h3 class="font-bold text-white flex items-center"><i class="fa-solid fa-clock-rotate-left mr-2 text-blue-500"></i> Історія подій</h3>
-                            <button onclick="loadContractHistory()" class="text-xs bg-white/10 px-2 py-1 rounded hover:bg-white/20"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                            <button onclick="loadContractHistory()" class="text-xs bg-white/10 px-2 py-1 rounded hover:bg-white/20"><i class="fa-solid fa-rotate"></i> Оновити</button>
                         </div>
                         <div id="historyList" class="pl-4 border-l-2 border-white/5 space-y-6 relative">
                             <div class="text-center text-slate-500 py-10">Завантаження історії...</div>
@@ -428,7 +428,7 @@
     }
 
     async function connectWallet() {
-        if (!window.ethereum) return notify("Install MetaMask!", 'error');
+        if (!window.ethereum) return notify("Встановіть MetaMask!", 'error');
         try {
             signer = await provider.getSigner();
             account = await signer.getAddress();
@@ -447,7 +447,7 @@
 
         } catch (err) {
             console.error(err);
-            notify("Connection failed", 'error');
+            notify("Помилка підключення", 'error');
         }
     }
 
@@ -520,57 +520,57 @@
         let html = '';
 
         if (currentTab === 'Swap') {
-            html = `<div><label class="${labelClass}">Address Party B</label><input id="inpPartyB" placeholder="0x..." class="${inputClass}"></div>`;
+            html = `<div><label class="${labelClass}">Адреса Партнера (Party B)</label><input id="inpPartyB" placeholder="0x..." class="${inputClass}"></div>`;
         } else if (currentTab === 'Escrow') {
-            html = `<div><label class="${labelClass}">Address Buyer</label><input id="inpBuyer" placeholder="0x..." class="${inputClass}"></div>`;
+            html = `<div><label class="${labelClass}">Адреса Покупця (Buyer)</label><input id="inpBuyer" placeholder="0x..." class="${inputClass}"></div>`;
         } else if (currentTab === 'Vesting') {
-            html = `<div><label class="${labelClass}">Beneficiary Address</label><input id="inpBeneficiary" placeholder="0x..." class="${inputClass} mb-2">
-                        <label class="${labelClass}">Lock Duration (seconds)</label>
+            html = `<div><label class="${labelClass}">Адреса Бенефіціара</label><input id="inpBeneficiary" placeholder="0x..." class="${inputClass} mb-2">
+                        <label class="${labelClass}">Час блокування (сек)</label>
                         <div class="flex gap-2">
                             <input type="number" id="inpDuration" placeholder="3600" class="${inputClass}">
                             <select onchange="document.getElementById('inpDuration').value=this.value" class="${inputClass} w-24">
-                                <option value="">Quick</option><option value="60">1m</option><option value="3600">1h</option><option value="86400">1d</option>
+                                <option value="">Час</option><option value="60">1хв</option><option value="3600">1год</option><option value="86400">1день</option>
                             </select>
                         </div></div>`;
         } else if (currentTab === 'MultiSig') {
-            html = `<div><label class="${labelClass}">Owners (one per line)</label><textarea id="inpOwners" rows="3" placeholder="0x...\n0x..." class="${inputClass} mb-2"></textarea>
-                        <label class="${labelClass}">Required Signatures</label><input type="number" id="inpApprovals" value="1" class="${inputClass}"></div>`;
+            html = `<div><label class="${labelClass}">Власники (з нового рядка)</label><textarea id="inpOwners" rows="3" placeholder="0x...\n0x..." class="${inputClass} mb-2"></textarea>
+                        <label class="${labelClass}">Необхідна к-сть підписів</label><input type="number" id="inpApprovals" value="1" class="${inputClass}"></div>`;
         }
         container.innerHTML = html;
     }
 
     // --- ACTIONS: CREATE ---
     async function createContract() {
-        if (!factoryContract) return notify("Wallet not connected", 'error');
+        if (!factoryContract) return notify("Гаманець не підключено", 'error');
         const btn = document.getElementById('btnCreate');
         btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Processing...';
+        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Обробка...';
 
         try {
             let tx;
             if (currentTab === 'Swap') {
                 const addr = document.getElementById('inpPartyB').value;
-                if(!ethers.isAddress(addr)) throw new Error("Invalid Address");
+                if(!ethers.isAddress(addr)) throw new Error("Некоректна адреса");
                 tx = await factoryContract.createSwap(addr, { value: finalFee });
             } else if (currentTab === 'Escrow') {
                 const addr = document.getElementById('inpBuyer').value;
-                if(!ethers.isAddress(addr)) throw new Error("Invalid Address");
+                if(!ethers.isAddress(addr)) throw new Error("Некоректна адреса");
                 tx = await factoryContract.createEscrow(addr, { value: finalFee });
             } else if (currentTab === 'Vesting') {
                 const ben = document.getElementById('inpBeneficiary').value;
                 const dur = document.getElementById('inpDuration').value;
-                if(!ethers.isAddress(ben)) throw new Error("Invalid Address");
+                if(!ethers.isAddress(ben)) throw new Error("Некоректна адреса");
                 tx = await factoryContract.createVesting(ben, dur, { value: finalFee });
             } else if (currentTab === 'MultiSig') {
                 const owners = document.getElementById('inpOwners').value.split(/[\n,]+/).map(s=>s.trim()).filter(s=>s);
                 const req = document.getElementById('inpApprovals').value;
-                if(owners.length === 0) throw new Error("No owners");
+                if(owners.length === 0) throw new Error("Додайте власників");
                 tx = await factoryContract.createMultiSig(owners, req, { value: finalFee });
             }
 
-            notify("Transaction sent!", 'info');
+            notify("Транзакцію відправлено!", 'info');
             await tx.wait();
-            notify("Contract Created!", 'success');
+            notify("Контракт створено!", 'success');
             loadUserContracts();
 
         } catch (e) {
@@ -586,7 +586,7 @@
     async function loadUserContracts() {
         if (!factoryContract) return;
         const listEl = document.getElementById('contractsList');
-        listEl.innerHTML = '<div class="text-center text-slate-500 text-xs mt-4"><i class="fa-solid fa-spinner fa-spin"></i> Fetching logs...</div>';
+        listEl.innerHTML = '<div class="text-center text-slate-500 text-xs mt-4"><i class="fa-solid fa-spinner fa-spin"></i> Завантаження логів...</div>';
 
         try {
             const filter = factoryContract.filters.ContractCreated();
@@ -603,7 +603,7 @@
 
         } catch (e) {
             console.error(e);
-            listEl.innerHTML = '<div class="text-center text-red-400 text-xs mt-4">Failed to load logs. Try refreshing.</div>';
+            listEl.innerHTML = '<div class="text-center text-red-400 text-xs mt-4">Помилка завантаження. Спробуйте оновити.</div>';
         }
     }
 
@@ -627,21 +627,19 @@
         const filtered = rawLogs.filter(item => {
             if (item.type !== currentTab) return false;
 
-            // Role Filter
             const isCreator = item.creator.toLowerCase() === account.toLowerCase();
             const isMember = item.participants.some(p => p.toLowerCase() === account.toLowerCase());
             if (listFilter === 'created' && !isCreator) return false;
             if (listFilter === 'member' && (!isMember || isCreator)) return false;
             if (!isCreator && !isMember) return false;
 
-            // Status Filter (Async check needed, implementing visual hide for now if cached)
             if (onlyActive && contractStatuses[item.address] && contractStatuses[item.address].isClosed) return false;
 
             return true;
         });
 
         if (filtered.length === 0) {
-            listEl.innerHTML = '<div class="text-center text-slate-500 text-xs mt-10">Contract not found</div>';
+            listEl.innerHTML = '<div class="text-center text-slate-500 text-xs mt-10">Контрактів не знайдено</div>';
             return;
         }
 
@@ -676,14 +674,14 @@
                 return;
             }
 
-            let status = "Active";
+            let status = "Активний";
             let colorClass = "bg-blue-500/20 text-blue-300";
             let isClosed = false;
 
             if (item.type === 'Escrow') {
                 const c = new ethers.Contract(item.address, ABIS.Escrow, provider);
                 const s = Number(await c.currentState());
-                const states = ["Created", "Locked", "Released", "Refunded"];
+                const states = ["Створено", "Заблоковано", "Завершено", "Повернуто"];
                 const colors = ["bg-blue-500/20 text-blue-300", "bg-yellow-500/20 text-yellow-300", "bg-green-500/20 text-green-300", "bg-red-500/20 text-red-300"];
                 status = states[s];
                 colorClass = colors[s];
@@ -692,19 +690,19 @@
                 const c = new ethers.Contract(item.address, ABIS.Swap, provider);
                 const fin = await c.isFinalized();
                 const canc = await c.isCancelled();
-                if(fin) { status="Finalized"; colorClass="bg-green-500/20 text-green-300"; isClosed=true; }
-                else if(canc) { status="Cancelled"; colorClass="bg-red-500/20 text-red-300"; isClosed=true; }
-                else { status="Active"; colorClass="bg-blue-500/20 text-blue-300"; }
+                if(fin) { status="Успішно"; colorClass="bg-green-500/20 text-green-300"; isClosed=true; }
+                else if(canc) { status="Скасовано"; colorClass="bg-red-500/20 text-red-300"; isClosed=true; }
+                else { status="Активний"; colorClass="bg-blue-500/20 text-blue-300"; }
             } else if (item.type === 'Vesting') {
                 const c = new ethers.Contract(item.address, ABIS.Vesting, provider);
                 const rel = Number(await c.releaseTime());
                 const isLocked = (Date.now() / 1000) < rel;
-                status = isLocked ? "Locked" : "Unlocked";
+                status = isLocked ? "Заблоковано" : "Доступно";
                 colorClass = isLocked ? "bg-yellow-500/20 text-yellow-300" : "bg-green-500/20 text-green-300";
             } else if (item.type === 'MultiSig') {
                 const c = new ethers.Contract(item.address, ABIS.MultiSig, provider);
                 const req = await c.requiredApprovals();
-                status = `Needs ${req} Sigs`;
+                status = `Вимога: ${req} підп.`;
             }
 
             contractStatuses[item.address] = { status, colorClass, isClosed };
@@ -729,7 +727,7 @@
         if(ethers.isAddress(addr)) {
             loadContractInterface(addr, currentTab);
         } else {
-            notify("Invalid Address", 'error');
+            notify("Некоректна адреса", 'error');
         }
     }
 
@@ -761,7 +759,7 @@
             else if(currentContractType === 'Vesting') await renderVesting(container);
             else if(currentContractType === 'MultiSig') await renderMultiSig(container);
         } catch(e) {
-            container.innerHTML = `<div class="p-4 bg-red-500/10 border border-red-500/20 text-red-300 rounded text-center">Error loading contract. Check type or network.<br>${e.message}</div>`;
+            container.innerHTML = `<div class="p-4 bg-red-500/10 border border-red-500/20 text-red-300 rounded text-center">Помилка завантаження контракту.<br>${e.message}</div>`;
         }
     }
 
@@ -769,7 +767,7 @@
     async function loadContractAssets() {
         if(!currentContractAddress) return;
         const el = document.getElementById('assetsList');
-        el.innerHTML = '<div class="text-center py-4"><i class="fa-solid fa-spinner fa-spin"></i> Checking assets...</div>';
+        el.innerHTML = '<div class="text-center py-4"><i class="fa-solid fa-spinner fa-spin"></i> Пошук активів...</div>';
 
         let itemsHtml = '';
 
@@ -789,15 +787,12 @@
             // 2. Check ERC20s (Only for templates that track them)
             if(currentContractType === 'Escrow' || currentContractType === 'Swap') {
                 const c = new ethers.Contract(currentContractAddress, ABIS[currentContractType], provider);
-                // This assumes we can iterate. Since public arrays don't have a count getter easily in Ethers without indexer...
-                // We will iterate until failure (up to 10 for demo)
                 for(let i=0; i<10; i++) {
                     try {
                         const dep = await c.erc20Deposits(i); // depositor, token, amount
                         const tokenAddr = dep[1];
                         const amount = dep[2];
 
-                        // Check token symbol
                         const tC = new ethers.Contract(tokenAddr, ABIS.ERC20, provider);
                         const sym = await tC.symbol().catch(()=>"ERC20");
                         const dec = await tC.decimals().catch(()=>18);
@@ -812,14 +807,14 @@
                                     <div class="font-mono font-bold">${parseFloat(fmtAmt).toFixed(2)}</div>
                                 </div>
                             `;
-                    } catch(e) { break; } // Stop if array out of bounds
+                    } catch(e) { break; }
                 }
             }
 
             el.innerHTML = itemsHtml;
 
         } catch(e) {
-            el.innerHTML = '<div class="text-red-400 text-center text-sm">Error loading assets</div>';
+            el.innerHTML = '<div class="text-red-400 text-center text-sm">Помилка завантаження активів</div>';
         }
     }
 
@@ -827,28 +822,24 @@
     async function loadContractHistory() {
         if(!currentContractAddress) return;
         const el = document.getElementById('historyList');
-        el.innerHTML = '<div class="text-center py-4"><i class="fa-solid fa-spinner fa-spin"></i> Fetching events...</div>';
+        el.innerHTML = '<div class="text-center py-4"><i class="fa-solid fa-spinner fa-spin"></i> Завантаження подій...</div>';
 
         try {
             const c = new ethers.Contract(currentContractAddress, ABIS[currentContractType], provider);
-            // Query all events
-            const events = await c.queryFilter("*", -50000); // Last 50k blocks
-            const sorted = events.sort((a,b) => b.blockNumber - a.blockNumber); // Newest first
+            const events = await c.queryFilter("*", -50000);
+            const sorted = events.sort((a,b) => b.blockNumber - a.blockNumber);
 
             if(sorted.length === 0) {
-                el.innerHTML = '<div class="text-slate-500 text-center text-sm">No events found recently.</div>';
+                el.innerHTML = '<div class="text-slate-500 text-center text-sm">Подій не знайдено.</div>';
                 return;
             }
 
             let html = '';
             for (const ev of sorted) {
-                // Try to get block timestamp
                 const block = await ev.getBlock();
                 const date = new Date(block.timestamp * 1000).toLocaleString();
                 let argsStr = '';
-                // Simple parsing of args
                 if(ev.args) {
-                    // Filter out obvious big objects
                     argsStr = ev.args.map(a => a.toString().substring(0,10) + (a.toString().length>10?'...':'')).join(', ');
                 }
 
@@ -864,12 +855,11 @@
 
         } catch(e) {
             console.error(e);
-            el.innerHTML = '<div class="text-red-400 text-center text-sm">Failed to load history</div>';
+            el.innerHTML = '<div class="text-red-400 text-center text-sm">Помилка історії</div>';
         }
     }
 
     // --- RENDERERS ---
-    // (Existing logic kept, just ensuring it updates header/status correctly)
 
     async function renderSwap(container) {
         const c = new ethers.Contract(currentContractAddress, ABIS.Swap, signer);
@@ -880,8 +870,12 @@
             c.isFinalized(), c.isCancelled()
         ]);
 
-        const status = fin ? "FINALIZED" : (canc ? "CANCELLED" : "ACTIVE");
-        updateHeaderStatus(status, fin ? "green" : (canc ? "red" : "blue"));
+        let statusStr = "АКТИВНИЙ";
+        let color = "blue";
+        if (fin) { statusStr = "УСПІШНО"; color="green"; }
+        else if (canc) { statusStr = "СКАСОВАНО"; color="red"; }
+
+        updateHeaderStatus(statusStr, color);
 
         const blockClass = "p-4 border rounded-xl bg-black/20 flex-1 relative transition-all";
 
@@ -889,13 +883,13 @@
                 <div class="flex flex-col md:flex-row gap-4">
                     <div class="${blockClass} ${confA ? 'border-green-500/50 shadow-[0_0_15px_rgba(34,197,94,0.1)]' : 'border-white/10'}">
                         ${confA ? '<div class="absolute top-2 right-2 text-green-400"><i class="fa-solid fa-circle-check"></i></div>' : ''}
-                        <h4 class="text-xs text-slate-400 uppercase font-bold mb-2">Party A</h4>
+                        <h4 class="text-xs text-slate-400 uppercase font-bold mb-2">Сторона A (Party A)</h4>
                         <div class="font-mono text-sm mb-2 truncate text-indigo-300 cursor-pointer" onclick="copyToClipboard('${pA}')">${pA}</div>
                         <div class="text-xl font-bold text-white mb-1">${ethers.formatEther(balA)} <span class="text-xs text-indigo-400">POL</span></div>
                     </div>
                     <div class="${blockClass} ${confB ? 'border-green-500/50 shadow-[0_0_15px_rgba(34,197,94,0.1)]' : 'border-white/10'}">
                         ${confB ? '<div class="absolute top-2 right-2 text-green-400"><i class="fa-solid fa-circle-check"></i></div>' : ''}
-                        <h4 class="text-xs text-slate-400 uppercase font-bold mb-2">Party B</h4>
+                        <h4 class="text-xs text-slate-400 uppercase font-bold mb-2">Сторона B (Party B)</h4>
                         <div class="font-mono text-sm mb-2 truncate text-indigo-300 cursor-pointer" onclick="copyToClipboard('${pB}')">${pB}</div>
                         <div class="text-xl font-bold text-white mb-1">${ethers.formatEther(balB)} <span class="text-xs text-indigo-400">POL</span></div>
                     </div>
@@ -911,7 +905,7 @@
     async function renderEscrow(container) {
         const c = new ethers.Contract(currentContractAddress, ABIS.Escrow, signer);
         const [seller, buyer, state] = await Promise.all([c.seller(), c.buyer(), c.currentState()]);
-        const states = ["CREATED", "LOCKED", "RELEASED", "REFUNDED"];
+        const states = ["СТВОРЕНО", "ЗАБЛОКОВАНО", "ЗАВЕРШЕНО", "ПОВЕРНУТО"];
         const colors = ["blue", "yellow", "green", "red"];
 
         updateHeaderStatus(states[state], colors[state]);
@@ -919,20 +913,20 @@
         container.innerHTML = `
                  <div class="grid grid-cols-2 gap-4">
                     <div class="glass-panel p-4 rounded-xl">
-                        <div class="text-xs text-slate-400 font-bold">SELLER</div>
+                        <div class="text-xs text-slate-400 font-bold">ПРОДАВЕЦЬ</div>
                         <div class="font-mono text-sm truncate text-indigo-300 cursor-pointer" onclick="copyToClipboard('${seller}')">${seller}</div>
                     </div>
                      <div class="glass-panel p-4 rounded-xl">
-                        <div class="text-xs text-slate-400 font-bold">BUYER</div>
+                        <div class="text-xs text-slate-400 font-bold">ПОКУПЕЦЬ</div>
                         <div class="font-mono text-sm truncate text-indigo-300 cursor-pointer" onclick="copyToClipboard('${buyer}')">${buyer}</div>
                     </div>
                 </div>
 
                 <div class="flex justify-center gap-4 mt-6">
-                    ${state == 0 ? `<button onclick="genericTx('lock')" class="bg-yellow-600 hover:bg-yellow-500 text-white px-8 py-3 rounded-xl font-bold shadow-lg shadow-yellow-500/20 animate-pulse">🔒 LOCK CONTRACT</button>` : ''}
+                    ${state == 0 ? `<button onclick="genericTx('lock')" class="bg-yellow-600 hover:bg-yellow-500 text-white px-8 py-3 rounded-xl font-bold shadow-lg shadow-yellow-500/20 animate-pulse">🔒 ЗАБЛОКУВАТИ КОНТРАКТ</button>` : ''}
                     ${state == 1 ? `
-                        <button onclick="genericTx('release')" class="bg-green-600 hover:bg-green-500 text-white px-6 py-2 rounded-lg font-bold shadow-lg">✅ Release (Seller)</button>
-                        <button onclick="genericTx('refund')" class="bg-red-600 hover:bg-red-500 text-white px-6 py-2 rounded-lg font-bold shadow-lg">↩️ Refund (Buyer)</button>
+                        <button onclick="genericTx('release')" class="bg-green-600 hover:bg-green-500 text-white px-6 py-2 rounded-lg font-bold shadow-lg">✅ Виконати (Продавець)</button>
+                        <button onclick="genericTx('refund')" class="bg-red-600 hover:bg-red-500 text-white px-6 py-2 rounded-lg font-bold shadow-lg">↩️ Повернути (Покупець)</button>
                     ` : ''}
                 </div>
             `;
@@ -945,7 +939,7 @@
         const isLocked = now < relTime;
         const dateStr = new Date(Number(relTime) * 1000).toLocaleString();
 
-        updateHeaderStatus(isLocked ? "LOCKED" : "UNLOCKED", isLocked ? "yellow" : "green");
+        updateHeaderStatus(isLocked ? "ЗАБЛОКОВАНО" : "ДОСТУПНО", isLocked ? "yellow" : "green");
 
         container.innerHTML = `
                 <div class="text-center py-6">
@@ -962,8 +956,8 @@
                             <h4 class="text-green-400 font-bold mb-3">Виведення Коштів</h4>
                             <button onclick="genericTx('withdrawNative')" class="bg-indigo-600 text-white px-6 py-2 rounded-lg font-bold shadow-lg mr-2 mb-2">Вивести POL</button>
                             <div class="flex max-w-sm mx-auto gap-2 mt-2">
-                                <input id="wdErc20" placeholder="Token Address" class="glass-input w-full px-2 py-1 rounded text-sm">
-                                <button onclick="vestingWithdrawToken()" class="bg-indigo-600 text-white px-3 py-1 rounded text-xs">Token</button>
+                                <input id="wdErc20" placeholder="Адреса Токена" class="glass-input w-full px-2 py-1 rounded text-sm">
+                                <button onclick="vestingWithdrawToken()" class="bg-indigo-600 text-white px-3 py-1 rounded text-xs">Токен</button>
                             </div>
                         </div>
                     ` : '<div class="text-yellow-500 font-bold bg-yellow-500/10 p-4 rounded-xl border border-yellow-500/20"><i class="fa-solid fa-lock mr-2"></i> Кошти заблоковано</div>'}
@@ -976,7 +970,7 @@
         const req = await c.requiredApprovals();
         const count = await c.getTransactionCount();
 
-        updateHeaderStatus(`Req: ${req} Sigs`, "blue");
+        updateHeaderStatus(`Вимога: ${req} Підписів`, "blue");
 
         let listHtml = '';
         for(let i=0; i<count; i++) {
@@ -987,15 +981,15 @@
                     <div class="p-3 border-b border-white/5 flex justify-between items-center hover:bg-white/5 transition">
                         <div>
                             <span class="font-bold text-indigo-400 mr-2">#${i}</span>
-                            <span class="text-xs text-slate-300">To: ${tx[0].substring(0,6)}...</span>
+                            <span class="text-xs text-slate-300">На: ${tx[0].substring(0,6)}...</span>
                             <span class="text-xs text-green-400 ml-2 font-mono">${ethers.formatEther(tx[1])} POL</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="text-[10px] bg-white/10 px-2 py-1 rounded text-slate-300">${tx[4]}/${req} Sigs</span>
-                            ${tx[3] ? '<span class="text-green-500 text-xs font-bold px-2">EXEC</span>' :
+                            <span class="text-[10px] bg-white/10 px-2 py-1 rounded text-slate-300">${tx[4]}/${req} Підп.</span>
+                            ${tx[3] ? '<span class="text-green-500 text-xs font-bold px-2">ВИКОНАНО</span>' :
                 `<div class="flex gap-1">
-                                    ${!confirmedByMe ? `<button onclick="multiSigAct(${i}, 'confirm')" class="bg-blue-600 hover:bg-blue-500 text-white text-[10px] px-2 py-1 rounded">Sign</button>` : `<span class="text-slate-500 text-[10px] px-2"><i class="fa-solid fa-check"></i></span>`}
-                                    ${tx[4] >= req ? `<button onclick="multiSigAct(${i}, 'exec')" class="bg-green-600 hover:bg-green-500 text-white text-[10px] px-2 py-1 rounded">Exec</button>` : ''}
+                                    ${!confirmedByMe ? `<button onclick="multiSigAct(${i}, 'confirm')" class="bg-blue-600 hover:bg-blue-500 text-white text-[10px] px-2 py-1 rounded">Підпис</button>` : `<span class="text-slate-500 text-[10px] px-2"><i class="fa-solid fa-check"></i></span>`}
+                                    ${tx[4] >= req ? `<button onclick="multiSigAct(${i}, 'exec')" class="bg-green-600 hover:bg-green-500 text-white text-[10px] px-2 py-1 rounded">Викон.</button>` : ''}
                                 </div>`
             }
                         </div>
@@ -1007,15 +1001,15 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 h-[400px]">
                     <div class="glass-panel p-4 rounded-xl flex flex-col">
                         <h4 class="font-bold mb-4 text-indigo-300"><i class="fa-solid fa-plus-circle mr-2"></i>Створити Транзакцію</h4>
-                        <input id="msTo" placeholder="To Address" class="glass-input w-full p-2 rounded mb-2 text-sm">
-                        <input id="msVal" type="number" placeholder="Amount (POL)" class="glass-input w-full p-2 rounded mb-2 text-sm">
-                        <textarea id="msData" placeholder="Data (0x...)" rows="3" class="glass-input w-full p-2 rounded mb-4 text-sm font-mono"></textarea>
+                        <input id="msTo" placeholder="Адреса отримувача" class="glass-input w-full p-2 rounded mb-2 text-sm">
+                        <input id="msVal" type="number" placeholder="Сума (POL)" class="glass-input w-full p-2 rounded mb-2 text-sm">
+                        <textarea id="msData" placeholder="Дані (0x...)" rows="3" class="glass-input w-full p-2 rounded mb-4 text-sm font-mono"></textarea>
                         <button onclick="submitMultiSig()" class="mt-auto bg-indigo-600 hover:bg-indigo-500 text-white py-2 rounded font-bold shadow-lg">Створити</button>
                     </div>
                     <div class="glass-panel rounded-xl flex flex-col overflow-hidden">
                         <h4 class="p-4 font-bold bg-white/5 border-b border-white/5">Черга транзакцій</h4>
                         <div class="overflow-y-auto flex-1 p-2 space-y-1 scrollbar-thin">
-                            ${listHtml || '<div class="text-center text-slate-500 mt-10">Empty</div>'}
+                            ${listHtml || '<div class="text-center text-slate-500 mt-10">Пусто</div>'}
                         </div>
                     </div>
                 </div>
@@ -1027,10 +1021,10 @@
         if(!currentContractAddress) return;
         try {
             const c = new ethers.Contract(currentContractAddress, ABIS[currentContractType], signer);
-            notify(`Sending ${method}...`, 'info');
+            notify(`Відправка ${method}...`, 'info');
             const tx = await c[method]();
             await tx.wait();
-            notify("Success!", 'success');
+            notify("Успішно!", 'success');
             refreshCurrentContract();
             if(!document.getElementById('view-history').classList.contains('hidden')) loadContractHistory();
         } catch(e) { notify(e.reason||e.message, 'error'); }
@@ -1038,18 +1032,23 @@
 
     async function depositNative() {
         const amt = document.getElementById('depNativeAmount').value;
-        if(!amt) return notify("Enter Amount", 'error');
+        if(!amt) return notify("Введіть суму", 'error');
         try {
-            notify("Depositing...", 'info');
-            if (currentContractType === 'MultiSig'|| currentContractType === 'Vesting') {
-                const tx = await signer.sendTransaction({ to: currentContractAddress, value: ethers.parseEther(amt)});
+            notify("Депозит...", 'info');
+
+            if (currentContractType === 'MultiSig' || currentContractType === 'Vesting') {
+                const tx = await signer.sendTransaction({
+                    to: currentContractAddress,
+                    value: ethers.parseEther(amt)
+                });
                 await tx.wait();
             } else {
                 const c = new ethers.Contract(currentContractAddress, ["function depositNative() payable"], signer);
                 const tx = await c.depositNative({ value: ethers.parseEther(amt) });
                 await tx.wait();
             }
-            notify("Deposited!", 'success');
+
+            notify("Депозит успішний!", 'success');
             refreshCurrentContract();
             loadContractAssets();
         } catch(e) { notify(e.message, 'error'); }
@@ -1058,23 +1057,23 @@
     async function depositERC20() {
         const t = document.getElementById('depErc20Addr').value;
         const a = document.getElementById('depErc20Amount').value;
-        if(!t || !a) return notify("Invalid inputs", 'error');
+        if(!t || !a) return notify("Невірні дані", 'error');
         try {
             const erc = new ethers.Contract(t, ABIS.ERC20, signer);
             const dec = await erc.decimals();
             const amt = ethers.parseUnits(a, dec);
 
-            notify("Approving...", 'info');
+            notify("Підтвердження (Approve)...", 'info');
             await (await erc.approve(currentContractAddress, amt)).wait();
 
-            notify("Depositing...", 'info');
+            notify("Депозит...", 'info');
             if(currentContractType === 'Vesting' || currentContractType === 'MultiSig') {
                 await (await erc.transfer(currentContractAddress, amt)).wait();
             } else {
                 const c = new ethers.Contract(currentContractAddress, ["function depositERC20(address,uint256)"], signer);
                 await (await c.depositERC20(t, amt)).wait();
             }
-            notify("Success", 'success');
+            notify("Успішно", 'success');
             refreshCurrentContract();
             loadContractAssets();
         } catch(e) { notify(e.message, 'error'); }
@@ -1083,16 +1082,16 @@
     async function depositERC721() {
         const t = document.getElementById('depNftAddr').value;
         const i = document.getElementById('depNftId').value;
-        if(!t || !i) return notify("Invalid inputs", 'error');
+        if(!t || !i) return notify("Невірні дані", 'error');
         try {
             const nft = new ethers.Contract(t, ABIS.ERC721, signer);
-            notify("Approving...", 'info');
+            notify("Підтвердження (Approve)...", 'info');
             await (await nft.setApprovalForAll(currentContractAddress, true)).wait();
 
-            notify("Depositing...", 'info');
+            notify("Депозит...", 'info');
             const c = new ethers.Contract(currentContractAddress, ["function depositERC721(address,uint256)"], signer);
             await (await c.depositERC721(t, i)).wait();
-            notify("Success", 'success');
+            notify("Успішно", 'success');
         } catch(e) { notify(e.message, 'error'); }
     }
 
@@ -1102,7 +1101,7 @@
         try {
             const c = new ethers.Contract(currentContractAddress, ABIS.Vesting, signer);
             await (await c.withdrawERC20(t)).wait();
-            notify("Withdrawn", 'success');
+            notify("Виведено", 'success');
         } catch(e){ notify(e.message, 'error'); }
     }
 
@@ -1113,7 +1112,7 @@
         try {
             const c = new ethers.Contract(currentContractAddress, ABIS.MultiSig, signer);
             await (await c.submitTransaction(to, ethers.parseEther(val), data)).wait();
-            notify("Tx Submitted", 'success');
+            notify("Транзакцію створено", 'success');
             refreshCurrentContract();
         } catch(e){ notify(e.message, 'error'); }
     }
@@ -1123,7 +1122,7 @@
             const c = new ethers.Contract(currentContractAddress, ABIS.MultiSig, signer);
             const method = type === 'confirm' ? 'confirmTransaction' : 'executeTransaction';
             await (await c[method](id)).wait();
-            notify("Done", 'success');
+            notify("Виконано", 'success');
             refreshCurrentContract();
         } catch(e){ notify(e.message, 'error'); }
     }
@@ -1146,7 +1145,7 @@
     function copyAddress() { copyToClipboard(account); }
     function copyToClipboard(text) {
         navigator.clipboard.writeText(text);
-        notify("Copied to clipboard", 'success');
+        notify("Скопійовано в буфер", 'success');
     }
     function getIcon(type) {
         const map = { 'Swap': 'fa-right-left', 'Escrow': 'fa-handshake', 'Vesting': 'fa-hourglass-half', 'MultiSig': 'fa-users-gear' };
