@@ -33,8 +33,9 @@
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #6366f1; border-radius: 3px; }
         .glass-panel { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
-        .light .glass-panel { background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(0, 0, 0, 0.05); }
         .glass-input { background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); color: white; }
+
+        .light .glass-panel { background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(0, 0, 0, 0.08); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
         .light .glass-input { background: #f1f5f9; border: 1px solid #cbd5e1; color: #1e293b; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
@@ -45,32 +46,35 @@
             width: 10px; height: 10px; border-radius: 50%; background: #6366f1;
             border: 2px solid rgba(30, 41, 59, 1);
         }
+        .light .timeline-item::before {
+            border-color: #e2e8f0;
+        }
     </style>
 </head>
-<body class="bg-dark-900 text-slate-200 font-sans transition-colors duration-300 h-screen overflow-hidden flex flex-col">
+<body class="dark:bg-dark-900 bg-gray-100 dark:text-slate-200 text-slate-800 font-sans transition-colors duration-300 h-screen overflow-hidden flex flex-col">
 
 <!-- HEADER -->
-<header class="h-16 border-b border-white/10 flex items-center justify-between px-6 bg-dark-800/80 backdrop-blur-md z-50 sticky top-0">
+<header class="h-16 border-b dark:border-white/10 border-gray-200 flex items-center justify-between px-6 dark:bg-dark-800/80 bg-white/80 backdrop-blur-md z-50 sticky top-0">
     <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
             <i class="fa-solid fa-cube text-white text-xl"></i>
         </div>
         <div>
-            <h1 class="text-xl font-bold tracking-wide text-white dark:text-white light:text-slate-800">Magister Lab</h1>
-            <span class="text-xs text-indigo-400 font-mono tracking-wider">Фабрика контрактів</span>
+            <h1 class="text-xl font-bold tracking-wide dark:text-white text-slate-900">Magister Lab</h1>
+            <span class="text-xs text-indigo-500 font-mono tracking-wider">Фабрика контрактів</span>
         </div>
     </div>
 
     <div class="flex items-center gap-4">
-        <button id="themeToggle" class="w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center transition">
-            <i class="fa-solid fa-sun text-yellow-400 hidden light-icon"></i>
-            <i class="fa-solid fa-moon text-indigo-300 dark-icon"></i>
+        <button id="themeToggle" class="w-10 h-10 rounded-full dark:bg-white/5 bg-gray-100 hover:bg-gray-200 dark:hover:bg-white/10 flex items-center justify-center transition border dark:border-transparent border-gray-200">
+            <i class="fa-solid fa-sun text-yellow-500 hidden light-icon"></i>
+            <i class="fa-solid fa-moon text-indigo-500 dark-icon"></i>
         </button>
 
-        <div id="walletInfo" class="hidden flex items-center gap-3 bg-white/5 rounded-full pl-4 pr-1 py-1 border border-white/5">
+        <div id="walletInfo" class="hidden flex items-center gap-3 dark:bg-white/5 bg-white rounded-full pl-4 pr-1 py-1 border dark:border-white/5 border-gray-200 shadow-sm">
             <div class="flex flex-col text-right mr-2 leading-tight">
-                <span id="polBalance" class="text-xs font-bold text-white">0 POL</span>
-                <span id="cdtBalance" class="text-[10px] text-indigo-400">0 CDT</span>
+                <span id="polBalance" class="text-xs font-bold dark:text-white text-slate-800">0 POL</span>
+                <span id="cdtBalance" class="text-[10px] text-indigo-500">0 CDT</span>
             </div>
             <div class="bg-brand px-3 py-1.5 rounded-full text-xs font-mono text-white shadow-lg cursor-pointer hover:bg-brand-dark transition" onclick="copyAddress()" title="Скопіювати адресу">
                 <span id="shortAddress">0x...</span> <i class="fa-regular fa-copy ml-1"></i>
@@ -86,31 +90,31 @@
 <div class="flex flex-1 overflow-hidden">
 
     <!-- SIDEBAR -->
-    <aside class="w-80 bg-dark-800/50 border-r border-white/10 flex flex-col backdrop-blur-sm z-40 relative">
+    <aside class="w-80 dark:bg-dark-800/50 bg-white/50 border-r dark:border-white/10 border-gray-200 flex flex-col backdrop-blur-sm z-40 relative transition-colors">
 
         <!-- Create Section -->
-        <div class="p-5 border-b border-white/10">
-            <div class="flex items-center gap-2 text-indigo-400 mb-4">
+        <div class="p-5 border-b dark:border-white/10 border-gray-200">
+            <div class="flex items-center gap-2 text-indigo-500 mb-4">
                 <i class="fa-solid fa-wand-magic-sparkles"></i>
                 <span class="text-sm font-bold uppercase tracking-wider">Створити Угоду</span>
             </div>
 
-            <div class="grid grid-cols-4 gap-1 p-1 bg-black/20 rounded-lg mb-5">
+            <div class="grid grid-cols-4 gap-1 p-1 dark:bg-black/20 bg-gray-200 rounded-lg mb-5">
                 <button onclick="selectTab('Swap')" class="tab-btn active text-xs py-1.5 rounded font-medium transition-all bg-brand text-white" data-tab="Swap">Обмін</button>
-                <button onclick="selectTab('Escrow')" class="tab-btn text-xs py-1.5 rounded font-medium transition-all text-slate-400 hover:text-white" data-tab="Escrow">Передача</button>
-                <button onclick="selectTab('Vesting')" class="tab-btn text-xs py-1.5 rounded font-medium transition-all text-slate-400 hover:text-white" data-tab="Vesting">Вестинг</button>
-                <button onclick="selectTab('MultiSig')" class="tab-btn text-xs py-1.5 rounded font-medium transition-all text-slate-400 hover:text-white" data-tab="MultiSig">Спільний</br>гаманець</button>
+                <button onclick="selectTab('Escrow')" class="tab-btn text-xs py-1.5 rounded font-medium transition-all dark:text-slate-400 text-slate-500 hover:text-indigo-600" data-tab="Escrow">Передача</button>
+                <button onclick="selectTab('Vesting')" class="tab-btn text-xs py-1.5 rounded font-medium transition-all dark:text-slate-400 text-slate-500 hover:text-indigo-600" data-tab="Vesting">Утримання</br>активів</button>
+                <button onclick="selectTab('MultiSig')" class="tab-btn text-xs py-1.5 rounded font-medium transition-all dark:text-slate-400 text-slate-500 hover:text-indigo-600" data-tab="MultiSig">Спільний</br>гаманець</button>
             </div>
 
             <div id="createFormContainer" class="space-y-3">
                 <!-- Dynamic Inputs -->
             </div>
 
-            <div class="mt-4 flex justify-between items-center text-xs text-slate-400 bg-white/5 p-2 rounded">
+            <div class="mt-4 flex justify-between items-center text-xs dark:text-slate-400 text-slate-500 dark:bg-white/5 bg-gray-100 p-2 rounded">
                 <span>Комісія:</span>
                 <div class="text-right">
-                    <span id="feeDisplay" class="block font-bold text-white">...</span>
-                    <span id="discountBadge" class="hidden text-[10px] text-green-400 bg-green-400/10 px-1.5 py-0.5 rounded ml-1">
+                    <span id="feeDisplay" class="block font-bold dark:text-white text-slate-800">...</span>
+                    <span id="discountBadge" class="hidden text-[10px] text-green-600 bg-green-100 dark:text-green-400 dark:bg-green-400/10 px-1.5 py-0.5 rounded ml-1">
                             <i class="fa-solid fa-tag"></i> -<span id="discountVal">0</span>%
                         </span>
                 </div>
@@ -125,20 +129,20 @@
         <div class="flex-1 flex flex-col overflow-hidden">
             <div class="p-4 pb-2">
                 <div class="flex justify-between items-center mb-2">
-                    <h3 class="text-sm font-bold text-slate-300">Мої Контракти</h3>
-                    <button onclick="loadUserContracts()" class="text-slate-500 hover:text-white transition" title="Оновити список"><i class="fa-solid fa-rotate"></i></button>
+                    <h3 class="text-sm font-bold dark:text-slate-300 text-slate-600">Мої Контракти</h3>
+                    <button onclick="loadUserContracts()" class="text-slate-500 hover:text-indigo-600 transition" title="Оновити список"><i class="fa-solid fa-rotate"></i></button>
                 </div>
                 <!-- Additional Filter -->
-                <label class="flex items-center gap-2 text-xs text-slate-400 cursor-pointer">
-                    <input type="checkbox" id="onlyActiveCheck" onchange="renderFilteredList()" class="rounded bg-white/10 border-white/20 text-indigo-500 focus:ring-0">
+                <label class="flex items-center gap-2 text-xs text-slate-500 cursor-pointer">
+                    <input type="checkbox" id="onlyActiveCheck" onchange="renderFilteredList()" class="rounded dark:bg-white/10 bg-gray-200 border-gray-300 dark:border-white/20 text-indigo-500 focus:ring-0">
                     <span>Тільки активні</span>
                 </label>
             </div>
 
             <div class="px-4 pb-3 flex gap-2">
-                <button onclick="setFilter('all')" class="filter-chip text-[10px] px-2 py-1 rounded border border-white/10 bg-white/5 hover:bg-white/10 active text-white">Всі</button>
-                <button onclick="setFilter('created')" class="filter-chip text-[10px] px-2 py-1 rounded border border-white/10 hover:bg-white/10 text-slate-400">Створив</button>
-                <button onclick="setFilter('member')" class="filter-chip text-[10px] px-2 py-1 rounded border border-white/10 hover:bg-white/10 text-slate-400">Учасник</button>
+                <button onclick="setFilter('all')" class="filter-chip text-[10px] px-2 py-1 rounded border dark:border-white/10 border-gray-300 dark:bg-white/5 bg-gray-200 hover:bg-gray-300 dark:hover:bg-white/10 active text-slate-800 dark:text-white">Всі</button>
+                <button onclick="setFilter('created')" class="filter-chip text-[10px] px-2 py-1 rounded border dark:border-white/10 border-gray-300 hover:bg-gray-100 dark:hover:bg-white/10 text-slate-500 dark:text-slate-400">Створив</button>
+                <button onclick="setFilter('member')" class="filter-chip text-[10px] px-2 py-1 rounded border dark:border-white/10 border-gray-300 hover:bg-gray-100 dark:hover:bg-white/10 text-slate-500 dark:text-slate-400">Учасник</button>
             </div>
 
             <div id="contractsList" class="flex-1 overflow-y-auto px-4 space-y-2 pb-4 scrollbar-thin">
@@ -148,20 +152,20 @@
     </aside>
 
     <!-- MAIN WORKSPACE -->
-    <main class="flex-1 bg-dark-900/50 relative overflow-hidden flex flex-col">
+    <main class="flex-1 dark:bg-dark-900/50 bg-gray-50 relative overflow-hidden flex flex-col transition-colors">
         <!-- Search -->
         <div class="absolute top-4 right-6 left-6 z-50 max-w-2xl mx-auto">
             <div class="glass-panel rounded-full flex items-center px-4 py-2 shadow-xl">
                 <i class="fa-solid fa-magnifying-glass text-slate-400 mr-3"></i>
-                <input type="text" id="searchInput" placeholder="Знайти контракт за адресою (0x...)" class="bg-transparent border-none outline-none text-sm w-full text-white placeholder-slate-500">
-                <button onclick="searchContract()" class="text-xs bg-white/10 hover:bg-white/20 px-3 py-1 rounded text-white transition">Знайти</button>
+                <input type="text" id="searchInput" placeholder="Знайти контракт за адресою (0x...)" class="bg-transparent border-none outline-none text-sm w-full dark:text-white text-slate-800 placeholder-slate-500">
+                <button onclick="searchContract()" class="text-xs dark:bg-white/10 bg-gray-200 hover:bg-gray-300 dark:hover:bg-white/20 px-3 py-1 rounded dark:text-white text-slate-700 transition">Знайти</button>
             </div>
         </div>
 
-        <!-- Background FX -->
+        <!-- Background FX (Only in Dark Mode or Subtle in Light) -->
         <div class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
-            <div class="absolute top-[-10%] right-[-5%] w-96 h-96 bg-purple-600/20 rounded-full blur-3xl opacity-50"></div>
-            <div class="absolute bottom-[-10%] left-[-5%] w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl opacity-50"></div>
+            <div class="absolute top-[-10%] right-[-5%] w-96 h-96 bg-purple-600/20 rounded-full blur-3xl opacity-50 dark:opacity-50 opacity-20"></div>
+            <div class="absolute bottom-[-10%] left-[-5%] w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl opacity-50 dark:opacity-50 opacity-20"></div>
         </div>
 
         <!-- Content Area -->
@@ -169,7 +173,7 @@
 
             <!-- Placeholder -->
             <div id="placeholderState" class="h-full flex flex-col items-center justify-center text-slate-500 opacity-60">
-                <div class="w-20 h-20 rounded-full border-2 border-dashed border-slate-600 flex items-center justify-center mb-4">
+                <div class="w-20 h-20 rounded-full border-2 border-dashed border-slate-400 flex items-center justify-center mb-4">
                     <i class="fa-solid fa-computer-mouse text-3xl"></i>
                 </div>
                 <p>Оберіть контракт зі списку ліворуч або знайдіть за адресою</p>
@@ -179,7 +183,7 @@
             <div id="contractInterface" class="hidden max-w-4xl mx-auto space-y-6 animate-fade-in pb-20">
                 <!-- Header -->
                 <div class="glass-panel p-6 rounded-2xl flex justify-between items-start relative overflow-hidden">
-                    <div class="absolute top-0 right-0 p-3 opacity-10 text-9xl pointer-events-none">
+                    <div class="absolute top-0 right-0 p-3 opacity-10 text-9xl pointer-events-none dark:text-white text-slate-800">
                         <i id="bgIcon" class="fa-solid fa-file-contract"></i>
                     </div>
                     <div class="flex gap-4 z-10">
@@ -188,25 +192,25 @@
                         </div>
                         <div>
                             <div class="flex items-center gap-3">
-                                <h2 id="ciType" class="text-2xl font-bold text-white tracking-tight">CONTRACT</h2>
+                                <h2 id="ciType" class="text-2xl font-bold dark:text-white text-slate-900 tracking-tight">CONTRACT</h2>
                                 <span id="ciStatus" class="px-2 py-0.5 text-xs font-bold rounded bg-slate-700 text-slate-300 uppercase tracking-wider">UNKNOWN</span>
                             </div>
                             <div class="flex items-center gap-2 mt-1">
-                                <a id="ciAddress" href="#" target="_blank" class="text-xs text-indigo-400 hover:text-indigo-300 font-mono">0x...</a>
-                                <button onclick="copyToClipboard(currentContractAddress)" class="text-slate-500 hover:text-white text-xs"><i class="fa-regular fa-copy"></i></button>
+                                <a id="ciAddress" href="#" target="_blank" class="text-xs text-indigo-500 hover:text-indigo-400 font-mono">0x...</a>
+                                <button onclick="copyToClipboard(currentContractAddress)" class="text-slate-500 hover:text-slate-800 dark:hover:text-white text-xs"><i class="fa-regular fa-copy"></i></button>
                             </div>
                         </div>
                     </div>
-                    <button onclick="refreshCurrentContract()" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center transition z-10" title="Оновити дані">
+                    <button onclick="refreshCurrentContract()" class="w-8 h-8 rounded-full dark:hover:bg-white/10 hover:bg-black/5 flex items-center justify-center transition z-10 dark:text-white text-slate-700" title="Оновити дані">
                         <i class="fa-solid fa-arrows-rotate"></i>
                     </button>
                 </div>
 
                 <!-- Inner Tabs -->
-                <div class="flex gap-4 border-b border-white/10 px-2">
-                    <button onclick="switchViewTab('overview')" id="tab-overview" class="view-tab active pb-2 text-sm font-bold border-b-2 border-brand text-white">Огляд</button>
-                    <button onclick="switchViewTab('assets')" id="tab-assets" class="view-tab pb-2 text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-white">Активи</button>
-                    <button onclick="switchViewTab('history')" id="tab-history" class="view-tab pb-2 text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-white">Історія</button>
+                <div class="flex gap-4 border-b dark:border-white/10 border-gray-300 px-2">
+                    <button onclick="switchViewTab('overview')" id="tab-overview" class="view-tab active pb-2 text-sm font-bold border-b-2 border-brand dark:text-white text-slate-800">Огляд</button>
+                    <button onclick="switchViewTab('assets')" id="tab-assets" class="view-tab pb-2 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-indigo-600 dark:hover:text-white">Активи</button>
+                    <button onclick="switchViewTab('history')" id="tab-history" class="view-tab pb-2 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-indigo-600 dark:hover:text-white">Історія</button>
                 </div>
 
                 <!-- VIEW: OVERVIEW -->
@@ -215,21 +219,21 @@
 
                     <!-- Universal Deposit -->
                     <div class="glass-panel p-6 rounded-2xl">
-                        <h3 class="text-sm font-bold text-slate-300 mb-4 border-b border-white/5 pb-2 flex items-center">
-                            <i class="fa-solid fa-money-bill-transfer mr-2 text-indigo-400"></i> Поповнення Балансу
+                        <h3 class="text-sm font-bold dark:text-slate-300 text-slate-600 mb-4 border-b dark:border-white/5 border-gray-200 pb-2 flex items-center">
+                            <i class="fa-solid fa-money-bill-transfer mr-2 text-indigo-500"></i> Поповнення Балансу
                         </h3>
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <!-- Native -->
-                            <div class="bg-black/20 p-3 rounded-lg border border-white/5">
-                                <label class="text-[10px] text-slate-400 uppercase font-bold">Native (POL)</label>
+                            <div class="dark:bg-black/20 bg-gray-100 p-3 rounded-lg border dark:border-white/5 border-gray-200">
+                                <label class="text-[10px] text-slate-500 uppercase font-bold">Native (POL)</label>
                                 <div class="flex mt-2 gap-2">
                                     <input type="number" id="depNativeAmount" placeholder="0.0" class="glass-input w-full px-2 py-1 rounded text-sm">
                                     <button onclick="depositNative()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3 rounded font-medium">POL</button>
                                 </div>
                             </div>
                             <!-- ERC20 -->
-                            <div class="bg-black/20 p-3 rounded-lg border border-white/5">
-                                <label class="text-[10px] text-slate-400 uppercase font-bold">ERC20 Token</label>
+                            <div class="dark:bg-black/20 bg-gray-100 p-3 rounded-lg border dark:border-white/5 border-gray-200">
+                                <label class="text-[10px] text-slate-500 uppercase font-bold">ERC20 Token</label>
                                 <div class="mt-2 space-y-2">
                                     <input type="text" id="depErc20Addr" placeholder="Адреса токена (0x...)" class="glass-input w-full px-2 py-1 rounded text-xs font-mono">
                                     <div class="flex gap-2">
@@ -239,8 +243,8 @@
                                 </div>
                             </div>
                             <!-- ERC721 -->
-                            <div class="bg-black/20 p-3 rounded-lg border border-white/5">
-                                <label class="text-[10px] text-slate-400 uppercase font-bold">ERC721 NFT</label>
+                            <div class="dark:bg-black/20 bg-gray-100 p-3 rounded-lg border dark:border-white/5 border-gray-200">
+                                <label class="text-[10px] text-slate-500 uppercase font-bold">ERC721 NFT</label>
                                 <div class="mt-2 space-y-2">
                                     <input type="text" id="depNftAddr" placeholder="Адреса NFT (0x...)" class="glass-input w-full px-2 py-1 rounded text-xs font-mono">
                                     <div class="flex gap-2">
@@ -257,8 +261,8 @@
                 <div id="view-assets" class="view-content hidden space-y-6 animate-fade-in">
                     <div class="glass-panel p-6 rounded-2xl">
                         <div class="flex justify-between items-center mb-4">
-                            <h3 class="font-bold text-white flex items-center"><i class="fa-solid fa-coins mr-2 text-yellow-500"></i> Баланс Контракту</h3>
-                            <button onclick="loadContractAssets()" class="text-xs bg-white/10 px-2 py-1 rounded hover:bg-white/20"><i class="fa-solid fa-rotate"></i> Оновити</button>
+                            <h3 class="font-bold dark:text-white text-slate-800 flex items-center"><i class="fa-solid fa-coins mr-2 text-yellow-500"></i> Баланс Контракту</h3>
+                            <button onclick="loadContractAssets()" class="text-xs bg-gray-200 dark:bg-white/10 px-2 py-1 rounded hover:bg-gray-300 dark:hover:bg-white/20 text-slate-700 dark:text-white"><i class="fa-solid fa-rotate"></i> Оновити</button>
                         </div>
                         <div id="assetsList" class="space-y-2">
                             <div class="text-center text-slate-500 py-10">Завантаження активів...</div>
@@ -273,10 +277,10 @@
                 <div id="view-history" class="view-content hidden space-y-6 animate-fade-in">
                     <div class="glass-panel p-6 rounded-2xl">
                         <div class="flex justify-between items-center mb-4">
-                            <h3 class="font-bold text-white flex items-center"><i class="fa-solid fa-clock-rotate-left mr-2 text-blue-500"></i> Історія подій</h3>
-                            <button onclick="loadContractHistory()" class="text-xs bg-white/10 px-2 py-1 rounded hover:bg-white/20"><i class="fa-solid fa-rotate"></i> Оновити</button>
+                            <h3 class="font-bold dark:text-white text-slate-800 flex items-center"><i class="fa-solid fa-clock-rotate-left mr-2 text-blue-500"></i> Історія подій</h3>
+                            <button onclick="loadContractHistory()" class="text-xs bg-gray-200 dark:bg-white/10 px-2 py-1 rounded hover:bg-gray-300 dark:hover:bg-white/20 text-slate-700 dark:text-white"><i class="fa-solid fa-rotate"></i> Оновити</button>
                         </div>
-                        <div id="historyList" class="pl-4 border-l-2 border-white/5 space-y-6 relative">
+                        <div id="historyList" class="pl-4 border-l-2 dark:border-white/5 border-gray-200 space-y-6 relative">
                             <div class="text-center text-slate-500 py-10">Завантаження історії...</div>
                         </div>
                     </div>
@@ -385,7 +389,7 @@
     let factoryContract, cdtContract;
     let currentTab = 'Swap';
     let rawLogs = [];
-    let contractStatuses = {}; // Cache for statuses
+    let contractStatuses = {};
     let listFilter = 'all';
     let currentContractAddress = null;
     let currentContractType = null;
@@ -406,7 +410,8 @@
     function initTheme() {
         const btn = document.getElementById('themeToggle');
         const html = document.documentElement;
-        const isDark = localStorage.getItem('theme') !== 'light';
+        const savedTheme = localStorage.getItem('theme');
+        const isDark = savedTheme === 'dark' || (!savedTheme);
 
         const updateIcon = () => {
             if(html.classList.contains('dark')) {
@@ -417,12 +422,26 @@
                 document.querySelector('.dark-icon').classList.remove('hidden');
             }
         }
-        if (!isDark) html.classList.remove('dark');
+
+        if (isDark) {
+            html.classList.add('dark');
+            html.classList.remove('light');
+        } else {
+            html.classList.remove('dark');
+            html.classList.add('light');
+        }
         updateIcon();
 
         btn.addEventListener('click', () => {
-            html.classList.toggle('dark');
-            localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                html.classList.add('light');
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.classList.add('dark');
+                html.classList.remove('light');
+                localStorage.setItem('theme', 'dark');
+            }
             updateIcon();
         });
     }
@@ -487,10 +506,10 @@
         currentTab = tab;
         document.querySelectorAll('.tab-btn').forEach(b => {
             b.classList.remove('bg-brand', 'text-white', 'active');
-            b.classList.add('text-slate-400');
+            b.classList.add('dark:text-slate-400', 'text-slate-500');
             if(b.dataset.tab === tab) {
                 b.classList.add('bg-brand', 'text-white', 'active');
-                b.classList.remove('text-slate-400');
+                b.classList.remove('dark:text-slate-400', 'text-slate-500');
             }
         });
         setupCreateForm();
@@ -502,12 +521,12 @@
         document.getElementById(`view-${viewName}`).classList.remove('hidden');
 
         document.querySelectorAll('.view-tab').forEach(el => {
-            el.classList.remove('border-brand', 'text-white');
-            el.classList.add('border-transparent', 'text-slate-400');
+            el.classList.remove('border-brand', 'dark:text-white', 'text-slate-800');
+            el.classList.add('border-transparent', 'text-slate-500');
         });
         const btn = document.getElementById(`tab-${viewName}`);
-        btn.classList.remove('border-transparent', 'text-slate-400');
-        btn.classList.add('border-brand', 'text-white');
+        btn.classList.remove('border-transparent', 'text-slate-500');
+        btn.classList.add('border-brand', 'dark:text-white', 'text-slate-800');
 
         if(viewName === 'assets') loadContractAssets();
         if(viewName === 'history') loadContractHistory();
@@ -516,7 +535,7 @@
     function setupCreateForm() {
         const container = document.getElementById('createFormContainer');
         const inputClass = "w-full glass-input px-3 py-2 rounded-lg text-sm outline-none focus:border-indigo-500 transition font-mono";
-        const labelClass = "block text-xs text-slate-400 mb-1 ml-1 font-bold";
+        const labelClass = "block text-xs dark:text-slate-400 text-slate-500 mb-1 ml-1 font-bold";
         let html = '';
 
         if (currentTab === 'Swap') {
@@ -610,11 +629,14 @@
     function setFilter(f) {
         listFilter = f;
         document.querySelectorAll('.filter-chip').forEach(b => {
-            b.classList.remove('bg-white/5', 'active', 'text-white');
-            b.classList.add('text-slate-400');
+            b.classList.remove('dark:bg-white/5', 'bg-gray-200', 'active', 'dark:text-white', 'text-slate-800');
+            b.classList.add('text-slate-500');
         });
-        event.target.classList.add('bg-white/5', 'active', 'text-white');
-        event.target.classList.remove('text-slate-400');
+
+        const el = event.target;
+        el.classList.remove('text-slate-500');
+        el.classList.add('dark:bg-white/5', 'bg-gray-200', 'active', 'dark:text-white', 'text-slate-800');
+
         renderFilteredList();
     }
 
@@ -645,16 +667,16 @@
 
         filtered.forEach(item => {
             const el = document.createElement('div');
-            el.className = "p-3 bg-white/5 border border-white/5 rounded-lg hover:bg-white/10 cursor-pointer transition group relative overflow-hidden";
+            el.className = "p-3 dark:bg-white/5 bg-gray-200 border dark:border-white/5 border-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-white/10 cursor-pointer transition group relative overflow-hidden";
             el.id = `card-${item.address}`;
             el.onclick = () => loadContractInterface(item.address, item.type);
 
             el.innerHTML = `
                     <div class="flex justify-between items-center mb-1 relative z-10">
-                        <span class="text-[10px] font-bold bg-indigo-500/20 text-indigo-300 px-1.5 rounded">${item.type}</span>
+                        <span class="text-[10px] font-bold bg-indigo-500/20 text-indigo-500 px-1.5 rounded">${item.type}</span>
                         <span id="status-badge-${item.address}" class="text-[9px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-400">Loading...</span>
                     </div>
-                    <div class="font-mono text-xs text-slate-300 group-hover:text-white truncate relative z-10">${item.address}</div>
+                    <div class="font-mono text-xs text-slate-500 group-hover:text-slate-800 dark:group-hover:text-white truncate relative z-10">${item.address}</div>
                     <div class="absolute bottom-0 right-0 p-1 opacity-5 text-4xl text-white pointer-events-none">
                         <i class="fa-solid ${getIcon(item.type)}"></i>
                     </div>
@@ -667,7 +689,7 @@
 
     async function fetchContractStatus(item, hideIfClosed) {
         try {
-            // If cached
+
             if (contractStatuses[item.address]) {
                 updateStatusUI(item.address, contractStatuses[item.address]);
                 if (hideIfClosed && contractStatuses[item.address].isClosed) document.getElementById(`card-${item.address}`).classList.add('hidden');
@@ -675,14 +697,14 @@
             }
 
             let status = "Активний";
-            let colorClass = "bg-blue-500/20 text-blue-300";
+            let colorClass = "bg-blue-500/20 text-blue-500";
             let isClosed = false;
 
             if (item.type === 'Escrow') {
                 const c = new ethers.Contract(item.address, ABIS.Escrow, provider);
                 const s = Number(await c.currentState());
                 const states = ["Створено", "Заблоковано", "Завершено", "Повернуто"];
-                const colors = ["bg-blue-500/20 text-blue-300", "bg-yellow-500/20 text-yellow-300", "bg-green-500/20 text-green-300", "bg-red-500/20 text-red-300"];
+                const colors = ["bg-blue-500/20 text-blue-500", "bg-yellow-500/20 text-yellow-500", "bg-green-500/20 text-green-500", "bg-red-500/20 text-red-500"];
                 status = states[s];
                 colorClass = colors[s];
                 isClosed = (s === 2 || s === 3);
@@ -690,15 +712,15 @@
                 const c = new ethers.Contract(item.address, ABIS.Swap, provider);
                 const fin = await c.isFinalized();
                 const canc = await c.isCancelled();
-                if(fin) { status="Успішно"; colorClass="bg-green-500/20 text-green-300"; isClosed=true; }
-                else if(canc) { status="Скасовано"; colorClass="bg-red-500/20 text-red-300"; isClosed=true; }
-                else { status="Активний"; colorClass="bg-blue-500/20 text-blue-300"; }
+                if(fin) { status="Успішно"; colorClass="bg-green-500/20 text-green-500"; isClosed=true; }
+                else if(canc) { status="Скасовано"; colorClass="bg-red-500/20 text-red-500"; isClosed=true; }
+                else { status="Активний"; colorClass="bg-blue-500/20 text-blue-500"; }
             } else if (item.type === 'Vesting') {
                 const c = new ethers.Contract(item.address, ABIS.Vesting, provider);
                 const rel = Number(await c.releaseTime());
                 const isLocked = (Date.now() / 1000) < rel;
                 status = isLocked ? "Заблоковано" : "Доступно";
-                colorClass = isLocked ? "bg-yellow-500/20 text-yellow-300" : "bg-green-500/20 text-green-300";
+                colorClass = isLocked ? "bg-yellow-500/20 text-yellow-500" : "bg-green-500/20 text-green-500";
             } else if (item.type === 'MultiSig') {
                 const c = new ethers.Contract(item.address, ABIS.MultiSig, provider);
                 const req = await c.requiredApprovals();
@@ -775,12 +797,12 @@
             // 1. Check Native
             const nativeBal = await provider.getBalance(currentContractAddress);
             itemsHtml += `
-                    <div class="flex justify-between items-center p-3 bg-white/5 rounded border border-white/5">
+                    <div class="flex justify-between items-center p-3 dark:bg-white/5 bg-gray-200 rounded border dark:border-white/5 border-gray-300">
                         <div class="flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center text-purple-400 font-bold">P</div>
-                            <div><div class="font-bold text-sm">POL (Native)</div><div class="text-xs text-slate-400">Polygon Token</div></div>
+                            <div class="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center text-purple-500 font-bold">P</div>
+                            <div><div class="font-bold text-sm dark:text-white text-slate-800">POL (Native)</div><div class="text-xs text-slate-500">Polygon Token</div></div>
                         </div>
-                        <div class="font-mono font-bold">${parseFloat(ethers.formatEther(nativeBal)).toFixed(4)}</div>
+                        <div class="font-mono font-bold dark:text-white text-slate-800">${parseFloat(ethers.formatEther(nativeBal)).toFixed(4)}</div>
                     </div>
                 `;
 
@@ -799,12 +821,12 @@
                         const fmtAmt = ethers.formatUnits(amount, dec);
 
                         itemsHtml += `
-                                <div class="flex justify-between items-center p-3 bg-white/5 rounded border border-white/5 mt-2">
+                                <div class="flex justify-between items-center p-3 dark:bg-white/5 bg-gray-200 rounded border dark:border-white/5 border-gray-300 mt-2">
                                     <div class="flex items-center gap-3">
-                                        <div class="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 text-xs"><i class="fa-solid fa-coins"></i></div>
-                                        <div><div class="font-bold text-sm">${sym}</div><div class="text-xs text-slate-400 font-mono">${tokenAddr.substring(0,6)}...</div></div>
+                                        <div class="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-500 text-xs"><i class="fa-solid fa-coins"></i></div>
+                                        <div><div class="font-bold text-sm dark:text-white text-slate-800">${sym}</div><div class="text-xs text-slate-500 font-mono">${tokenAddr.substring(0,6)}...</div></div>
                                     </div>
-                                    <div class="font-mono font-bold">${parseFloat(fmtAmt).toFixed(2)}</div>
+                                    <div class="font-mono font-bold dark:text-white text-slate-800">${parseFloat(fmtAmt).toFixed(2)}</div>
                                 </div>
                             `;
                     } catch(e) { break; }
@@ -846,8 +868,8 @@
                 html += `
                         <div class="timeline-item relative mb-4 last:mb-0">
                             <div class="text-xs text-slate-500 mb-0.5">${date}</div>
-                            <div class="font-bold text-white text-sm">${ev.eventName || "Unknown Event"}</div>
-                            <div class="text-xs text-indigo-300 font-mono mt-1 break-all">${argsStr}</div>
+                            <div class="font-bold dark:text-white text-slate-800 text-sm">${ev.eventName || "Unknown Event"}</div>
+                            <div class="text-xs text-indigo-500 font-mono mt-1 break-all">${argsStr}</div>
                         </div>
                      `;
             }
@@ -877,27 +899,27 @@
 
         updateHeaderStatus(statusStr, color);
 
-        const blockClass = "p-4 border rounded-xl bg-black/20 flex-1 relative transition-all";
+        const blockClass = "p-4 border rounded-xl dark:bg-black/20 bg-gray-200 flex-1 relative transition-all";
 
         container.innerHTML = `
                 <div class="flex flex-col md:flex-row gap-4">
-                    <div class="${blockClass} ${confA ? 'border-green-500/50 shadow-[0_0_15px_rgba(34,197,94,0.1)]' : 'border-white/10'}">
-                        ${confA ? '<div class="absolute top-2 right-2 text-green-400"><i class="fa-solid fa-circle-check"></i></div>' : ''}
-                        <h4 class="text-xs text-slate-400 uppercase font-bold mb-2">Сторона A (Party A)</h4>
-                        <div class="font-mono text-sm mb-2 truncate text-indigo-300 cursor-pointer" onclick="copyToClipboard('${pA}')">${pA}</div>
-                        <div class="text-xl font-bold text-white mb-1">${ethers.formatEther(balA)} <span class="text-xs text-indigo-400">POL</span></div>
+                    <div class="${blockClass} ${confA ? 'border-green-500/50 shadow-[0_0_15px_rgba(34,197,94,0.1)]' : 'dark:border-white/10 border-gray-300'}">
+                        ${confA ? '<div class="absolute top-2 right-2 text-green-500"><i class="fa-solid fa-circle-check"></i></div>' : ''}
+                        <h4 class="text-xs text-slate-500 uppercase font-bold mb-2">Сторона A (Party A)</h4>
+                        <div class="font-mono text-sm mb-2 truncate text-indigo-500 cursor-pointer" onclick="copyToClipboard('${pA}')">${pA}</div>
+                        <div class="text-xl font-bold dark:text-white text-slate-800 mb-1">${ethers.formatEther(balA)} <span class="text-xs text-indigo-500">POL</span></div>
                     </div>
-                    <div class="${blockClass} ${confB ? 'border-green-500/50 shadow-[0_0_15px_rgba(34,197,94,0.1)]' : 'border-white/10'}">
-                        ${confB ? '<div class="absolute top-2 right-2 text-green-400"><i class="fa-solid fa-circle-check"></i></div>' : ''}
-                        <h4 class="text-xs text-slate-400 uppercase font-bold mb-2">Сторона B (Party B)</h4>
-                        <div class="font-mono text-sm mb-2 truncate text-indigo-300 cursor-pointer" onclick="copyToClipboard('${pB}')">${pB}</div>
-                        <div class="text-xl font-bold text-white mb-1">${ethers.formatEther(balB)} <span class="text-xs text-indigo-400">POL</span></div>
+                    <div class="${blockClass} ${confB ? 'border-green-500/50 shadow-[0_0_15px_rgba(34,197,94,0.1)]' : 'dark:border-white/10 border-gray-300'}">
+                        ${confB ? '<div class="absolute top-2 right-2 text-green-500"><i class="fa-solid fa-circle-check"></i></div>' : ''}
+                        <h4 class="text-xs text-slate-500 uppercase font-bold mb-2">Сторона B (Party B)</h4>
+                        <div class="font-mono text-sm mb-2 truncate text-indigo-500 cursor-pointer" onclick="copyToClipboard('${pB}')">${pB}</div>
+                        <div class="text-xl font-bold dark:text-white text-slate-800 mb-1">${ethers.formatEther(balB)} <span class="text-xs text-indigo-500">POL</span></div>
                     </div>
                 </div>
                 ${(!fin && !canc) ? `
                 <div class="flex justify-center gap-4 mt-4">
                     <button onclick="genericTx('confirmSwap')" class="bg-green-600 hover:bg-green-500 text-white px-8 py-3 rounded-lg font-bold shadow-lg transition transform hover:scale-105">Підтвердити (Confirm)</button>
-                    <button onclick="genericTx('cancelSwap')" class="border border-red-500/50 text-red-400 hover:bg-red-500/10 px-6 py-3 rounded-lg font-bold transition">Скасувати</button>
+                    <button onclick="genericTx('cancelSwap')" class="border border-red-500/50 text-red-500 hover:bg-red-500/10 px-6 py-3 rounded-lg font-bold transition">Скасувати</button>
                 </div>` : ''}
             `;
     }
@@ -913,17 +935,17 @@
         container.innerHTML = `
                  <div class="grid grid-cols-2 gap-4">
                     <div class="glass-panel p-4 rounded-xl">
-                        <div class="text-xs text-slate-400 font-bold">ПРОДАВЕЦЬ</div>
-                        <div class="font-mono text-sm truncate text-indigo-300 cursor-pointer" onclick="copyToClipboard('${seller}')">${seller}</div>
+                        <div class="text-xs text-slate-500 font-bold">ПРОДАВЕЦЬ</div>
+                        <div class="font-mono text-sm truncate text-indigo-500 cursor-pointer" onclick="copyToClipboard('${seller}')">${seller}</div>
                     </div>
                      <div class="glass-panel p-4 rounded-xl">
-                        <div class="text-xs text-slate-400 font-bold">ПОКУПЕЦЬ</div>
-                        <div class="font-mono text-sm truncate text-indigo-300 cursor-pointer" onclick="copyToClipboard('${buyer}')">${buyer}</div>
+                        <div class="text-xs text-slate-500 font-bold">ПОКУПЕЦЬ</div>
+                        <div class="font-mono text-sm truncate text-indigo-500 cursor-pointer" onclick="copyToClipboard('${buyer}')">${buyer}</div>
                     </div>
                 </div>
 
                 <div class="flex justify-center gap-4 mt-6">
-                    ${state == 0 ? `<button onclick="genericTx('lock')" class="bg-yellow-600 hover:bg-yellow-500 text-white px-8 py-3 rounded-xl font-bold shadow-lg shadow-yellow-500/20 animate-pulse">🔒 ЗАБЛОКУВАТИ КОНТРАКТ</button>` : ''}
+                    ${state == 0 ? `<button onclick="genericTx('lock')" class="bg-yellow-600 hover:bg-yellow-500 text-white px-8 py-3 rounded-xl font-bold shadow-lg shadow-yellow-500/20">🔒 ЗАБЛОКУВАТИ КОНТРАКТ</button>` : ''}
                     ${state == 1 ? `
                         <button onclick="genericTx('release')" class="bg-green-600 hover:bg-green-500 text-white px-6 py-2 rounded-lg font-bold shadow-lg">✅ Виконати (Продавець)</button>
                         <button onclick="genericTx('refund')" class="bg-red-600 hover:bg-red-500 text-white px-6 py-2 rounded-lg font-bold shadow-lg">↩️ Повернути (Покупець)</button>
@@ -943,17 +965,17 @@
 
         container.innerHTML = `
                 <div class="text-center py-6">
-                    <div class="text-sm text-slate-400 mb-2">Час розблокування</div>
-                    <div class="text-3xl font-bold text-white mb-6 font-mono">${dateStr}</div>
+                    <div class="text-sm text-slate-500 mb-2">Час розблокування</div>
+                    <div class="text-3xl font-bold dark:text-white text-slate-800 mb-6 font-mono">${dateStr}</div>
 
                     <div class="glass-panel p-4 rounded-xl inline-block text-left max-w-md w-full mb-6">
-                        <div class="text-xs text-slate-400">Бенефіціар</div>
-                        <div class="font-mono text-sm break-all text-indigo-300 cursor-pointer" onclick="copyToClipboard('${ben}')">${ben}</div>
+                        <div class="text-xs text-slate-500">Бенефіціар</div>
+                        <div class="font-mono text-sm break-all text-indigo-500 cursor-pointer" onclick="copyToClipboard('${ben}')">${ben}</div>
                     </div>
 
                     ${!isLocked ? `
                         <div class="mt-4 p-4 bg-green-500/10 border border-green-500/20 rounded-xl">
-                            <h4 class="text-green-400 font-bold mb-3">Виведення Коштів</h4>
+                            <h4 class="text-green-500 font-bold mb-3">Виведення Коштів</h4>
                             <button onclick="genericTx('withdrawNative')" class="bg-indigo-600 text-white px-6 py-2 rounded-lg font-bold shadow-lg mr-2 mb-2">Вивести POL</button>
                             <div class="flex max-w-sm mx-auto gap-2 mt-2">
                                 <input id="wdErc20" placeholder="Адреса Токена" class="glass-input w-full px-2 py-1 rounded text-sm">
@@ -978,14 +1000,14 @@
             const confirmedByMe = await c.confirmations(i, account);
 
             listHtml += `
-                    <div class="p-3 border-b border-white/5 flex justify-between items-center hover:bg-white/5 transition">
+                    <div class="p-3 border-b dark:border-white/5 border-gray-300 flex justify-between items-center hover:bg-gray-200 dark:hover:bg-white/5 transition">
                         <div>
-                            <span class="font-bold text-indigo-400 mr-2">#${i}</span>
-                            <span class="text-xs text-slate-300">На: ${tx[0].substring(0,6)}...</span>
-                            <span class="text-xs text-green-400 ml-2 font-mono">${ethers.formatEther(tx[1])} POL</span>
+                            <span class="font-bold text-indigo-500 mr-2">#${i}</span>
+                            <span class="text-xs text-slate-500">На: ${tx[0].substring(0,6)}...</span>
+                            <span class="text-xs text-green-500 ml-2 font-mono">${ethers.formatEther(tx[1])} POL</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="text-[10px] bg-white/10 px-2 py-1 rounded text-slate-300">${tx[4]}/${req} Підп.</span>
+                            <span class="text-[10px] bg-gray-300 dark:bg-white/10 px-2 py-1 rounded text-slate-600 dark:text-slate-300">${tx[4]}/${req} Підп.</span>
                             ${tx[3] ? '<span class="text-green-500 text-xs font-bold px-2">ВИКОНАНО</span>' :
                 `<div class="flex gap-1">
                                     ${!confirmedByMe ? `<button onclick="multiSigAct(${i}, 'confirm')" class="bg-blue-600 hover:bg-blue-500 text-white text-[10px] px-2 py-1 rounded">Підпис</button>` : `<span class="text-slate-500 text-[10px] px-2"><i class="fa-solid fa-check"></i></span>`}
@@ -1000,14 +1022,14 @@
         container.innerHTML = `
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 h-[400px]">
                     <div class="glass-panel p-4 rounded-xl flex flex-col">
-                        <h4 class="font-bold mb-4 text-indigo-300"><i class="fa-solid fa-plus-circle mr-2"></i>Створити Транзакцію</h4>
+                        <h4 class="font-bold mb-4 text-indigo-500"><i class="fa-solid fa-plus-circle mr-2"></i>Створити Транзакцію</h4>
                         <input id="msTo" placeholder="Адреса отримувача" class="glass-input w-full p-2 rounded mb-2 text-sm">
                         <input id="msVal" type="number" placeholder="Сума (POL)" class="glass-input w-full p-2 rounded mb-2 text-sm">
                         <textarea id="msData" placeholder="Дані (0x...)" rows="3" class="glass-input w-full p-2 rounded mb-4 text-sm font-mono"></textarea>
                         <button onclick="submitMultiSig()" class="mt-auto bg-indigo-600 hover:bg-indigo-500 text-white py-2 rounded font-bold shadow-lg">Створити</button>
                     </div>
                     <div class="glass-panel rounded-xl flex flex-col overflow-hidden">
-                        <h4 class="p-4 font-bold bg-white/5 border-b border-white/5">Черга транзакцій</h4>
+                        <h4 class="p-4 font-bold dark:bg-white/5 bg-gray-200 border-b dark:border-white/5 border-gray-300 dark:text-white text-slate-800">Черга транзакцій</h4>
                         <div class="overflow-y-auto flex-1 p-2 space-y-1 scrollbar-thin">
                             ${listHtml || '<div class="text-center text-slate-500 mt-10">Пусто</div>'}
                         </div>
